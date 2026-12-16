@@ -1,0 +1,92 @@
+package roadmap.src.models;
+
+import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.Setter;
+import roadmap.src.exceptions.LevelException;
+import roadmap.src.services.XpCalculator;
+
+import java.util.List;
+import java.util.Objects;
+import java.util.UUID;
+
+@Entity
+@Getter
+public class LifeArea {
+    @Id
+    private UUID id;
+    private UUID playerId;
+    @Setter
+    private String name;
+    @Setter
+    private String icon;
+    private long xp;
+    private int level;
+    @Enumerated(EnumType.STRING)
+    private Difficulty difficulty;
+    private double curveCoefficient;
+    @OneToMany(mappedBy = "lifeArea", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<Goal> goals;
+
+    protected LifeArea(){}
+
+    public LifeArea(UUID playerId, String name, String icon, Difficulty difficulty) {
+        this.id = UUID.randomUUID();
+        this.playerId = Objects.requireNonNull(playerId, "playerId");
+        this.name = Objects.requireNonNull(name, "name");
+        this.icon = icon;
+        this.xp = 0;
+        this.level = 1;
+        this.difficulty = Objects.requireNonNull(difficulty, "difficulty");
+        this.curveCoefficient = difficulty.curveCoefficient();
+    }
+
+    @Entity
+    public static class Goal{
+        @Id
+        private UUID id;
+
+        @ManyToOne
+        @JoinColumn(name = "life_area_id")
+        private LifeArea lifeArea;
+        private String description;
+        private int metricValue;
+        private String metricUnit;
+        private int currentValue;
+        private boolean completed;
+        public Goal (String description, int metricValue, String metricUnit, int currentValue){
+            this.id = UUID.randomUUID();
+            this.description = description;
+            this.metricValue = metricValue;
+            this.metricUnit = metricUnit;
+            this.currentValue = currentValue;
+            this.completed = false;
+        }
+
+        public void updateGoal(int currentValue){
+            if (currentValue == this.metricValue){
+                completeGoal();
+            }
+            this.currentValue = currentValue;
+        }
+
+        private void completeGoal(){
+            if (this.currentValue == this.metricValue){
+                this.completed = true;
+            }
+        }
+
+    }
+
+    public void rewardXp(long amount) {
+        if (amount < 0) {
+            throw new IllegalArgumentException("Quantidade deve ser maior ou igual a 0");
+        }
+        this.xp += amount;
+        this.level = XpCalculator.levelFor(this.xp, this.curveCoefficient);
+    }
+
+    public long xpToNextLevel() {
+        return XpCalculator.xpForNextLevel(this.level, this.curveCoefficient) - this.xp;
+    }
+}
