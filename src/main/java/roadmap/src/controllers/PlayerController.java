@@ -31,8 +31,11 @@ public class PlayerController {
             playerService.create(request.name(), request.avatar());
             return new ResponseEntity<>("Player criado.", HttpStatus.CREATED);
         } catch (Exception e) {
-            System.out.println(e);
-            return new ResponseEntity<>("Houve um erro interno na criação do player." , HttpStatus.INTERNAL_SERVER_ERROR);
+            String msg = """
+            Houve um erro interno na criação do player.
+            Detalhes: %s
+            """.formatted(e.getMessage());
+            return new ResponseEntity<>(msg , HttpStatus.INTERNAL_SERVER_ERROR);
         }
     }
 
