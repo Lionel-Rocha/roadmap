@@ -1,0 +1,56 @@
+import {Component, OnInit} from '@angular/core';
+import {CommonModule, NgOptimizedImage} from '@angular/common';
+import {RouterModule} from '@angular/router';
+import { PlayerService } from '../../../../core/services/player.service';
+import {LifeAreaService} from '../../../../core/services/lifearea.service';
+import {Player} from '../../models/player';
+import {LifeArea} from '../../models/lifearea';
+@Component({
+  imports: [CommonModule, RouterModule],
+  selector: 'app-home',
+  styleUrl: './home.css',
+  templateUrl: './home.html',
+})
+export class Home implements OnInit {
+  player: Player | undefined;
+  lifeAreas: LifeArea[] = [];
+  loading = false;
+  error: string | null = null;
+
+  constructor(
+    private playerService: PlayerService,
+    private lifeAreaService: LifeAreaService
+  ) {}
+
+  ngOnInit(): void {
+    this.loadPlayer();
+  }
+
+  loadPlayer(): void {
+    this.loading = true;
+    this.error = null;
+
+    this.playerService.list('46f90037-0ccb-4d47-b968-bc31d67f4b83').subscribe({
+      next: (player) => {
+        this.player = player;
+        this.loadLifeAreas(player.id);
+        this.loading = false;
+      },
+      error: (error) => {
+        this.error = `Erro ao carregar jogador: ${error.message}`;
+        this.loading = false;
+      }
+    });
+  }
+
+  loadLifeAreas(playerId: string): void {
+    this.lifeAreaService.list(playerId).subscribe({
+      next: (lifeAreas) => {
+        this.lifeAreas = lifeAreas;
+      },
+      error: (error) => {
+        console.error('Erro ao carregar life areas:', error);
+      }
+    });
+  }
+}
