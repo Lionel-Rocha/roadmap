@@ -6,6 +6,7 @@ import roadmap.src.dto.PlayerCreationRequest;
 import roadmap.src.dto.PlayerUpdateRequest;
 import roadmap.src.models.Player;
 import roadmap.src.services.PlayerService;
+import tools.jackson.databind.ObjectMapper;
 
 import java.util.UUID;
 
@@ -39,31 +40,32 @@ public class PlayerController {
         }
     }
 
-    @GetMapping("/read/{id}")
-    public ResponseEntity<String> read(@PathVariable UUID userId){
+    @GetMapping("/read/{userId}")
+    public ResponseEntity<String> read(@PathVariable String userId){
         try{
-            Player player = playerService.read(userId);
-            return new ResponseEntity<>(player.toString(), HttpStatus.OK);
+            Player player = playerService.read(UUID.fromString(userId));
+            String json = new ObjectMapper().writeValueAsString(player);
+            return new ResponseEntity<>(json, HttpStatus.OK);
         } catch (Exception e) {
             return new ResponseEntity<>("Houve um erro interno lendo os dados do player.", HttpStatus.INTERNAL_SERVER_ERROR);
 
         }
     }
 
-    @PutMapping("/update/{id}")
-    public ResponseEntity<String> update(@PathVariable UUID playerId, @RequestBody PlayerUpdateRequest request){
+    @PutMapping("/update/{playerId}")
+    public ResponseEntity<String> update(@PathVariable String playerId, @RequestBody PlayerUpdateRequest request){
         try{
-            playerService.update(playerId, request.name(), request.avatar_url());
+            playerService.update(UUID.fromString(playerId), request.name(), request.avatar_url());
             return new ResponseEntity<>("Usuário atualizado com sucesso!", HttpStatus.OK);
         } catch(Exception e){
             return new ResponseEntity<>("Houve um erro interno lendo os dados do player.", HttpStatus.INTERNAL_SERVER_ERROR);
         }
     }
 
-    @DeleteMapping("/delete/{id}")
-    public ResponseEntity<String> delete(@PathVariable UUID playerId){
+    @DeleteMapping("/delete/{playerId}")
+    public ResponseEntity<String> delete(@PathVariable String playerId){
         try{
-            playerService.delete(playerId);
+            playerService.delete(UUID.fromString(playerId));
             return new ResponseEntity<>("Usuário apagado com sucesso.", HttpStatus.OK);
         } catch (Exception e){
             return new ResponseEntity<>("Houve um erro interno apagando os dados.", HttpStatus.INTERNAL_SERVER_ERROR);

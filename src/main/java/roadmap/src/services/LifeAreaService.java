@@ -1,5 +1,6 @@
 package roadmap.src.services;
 
+import org.springframework.stereotype.Service;
 import roadmap.src.exceptions.GoalException;
 import roadmap.src.exceptions.LifeAreaException;
 import roadmap.src.models.Difficulty;
@@ -10,6 +11,7 @@ import roadmap.src.repositories.LifeAreaRepository;
 import java.util.List;
 import java.util.UUID;
 
+@Service
 public class LifeAreaService {
     private final LifeAreaRepository lifeAreaRepository;
     private final GoalRepository goalRepository;
@@ -25,7 +27,7 @@ public class LifeAreaService {
             LifeArea lifeArea = new LifeArea(playerId, name, icon, dif);
             lifeAreaRepository.save(lifeArea);
         } catch(Exception e){
-            throw new LifeAreaException("Houve um erro na criação da LifeArea");
+            throw new LifeAreaException(e.toString());
         }
     }
 

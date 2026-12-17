@@ -2,12 +2,14 @@ package roadmap.src.controllers;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 import roadmap.src.dto.LifeAreaCreationRequest;
+import roadmap.src.models.LifeArea;
 import roadmap.src.services.LifeAreaService;
+import tools.jackson.databind.ObjectMapper;
+
+import java.util.List;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/lifearea")
@@ -34,7 +36,18 @@ public class LifeAreaController {
 
     }
 
-    //pegar as lifeAreas de um jogador
-
-    //
+    @GetMapping("/list/{playerId}")
+    public ResponseEntity<String> listLifeAreas(@PathVariable String playerId){
+        try{
+            List<LifeArea> lifeAreaList = lifeAreaService.listLifeAreas(UUID.fromString(playerId));
+            String json = new ObjectMapper().writeValueAsString(lifeAreaList);
+            return new ResponseEntity<>(json, HttpStatus.OK);
+        } catch (Exception e) {
+            String msg = """
+            Houve um erro interno na listagem das áreas.
+            Detalhes: %s
+            """.formatted(e.getMessage());
+            return new ResponseEntity<>(msg, HttpStatus.INTERNAL_SERVER_ERROR);
+        }
+    }
 }
