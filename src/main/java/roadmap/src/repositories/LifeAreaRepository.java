@@ -2,6 +2,7 @@ package roadmap.src.repositories;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
+import roadmap.src.models.Boss;
 import roadmap.src.models.LifeArea;
 
 import java.util.List;

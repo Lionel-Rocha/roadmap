@@ -54,8 +54,12 @@ public class LifeArea {
         private String metricUnit;
         private int currentValue;
         private boolean completed;
-        public Goal (String description, int metricValue, String metricUnit, int currentValue){
+
+        protected Goal(){}
+
+        public Goal (String description, LifeArea lifeArea, int metricValue, String metricUnit, int currentValue){
             this.id = UUID.randomUUID();
+            this.lifeArea = lifeArea;
             this.description = description;
             this.metricValue = metricValue;
             this.metricUnit = metricUnit;

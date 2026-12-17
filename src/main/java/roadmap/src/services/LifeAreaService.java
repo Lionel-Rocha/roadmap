@@ -31,11 +31,6 @@ public class LifeAreaService {
         }
     }
 
-    public List<LifeArea> getLifeAreasFromPlayer(UUID playerId){
-        List<LifeArea> lifeAreaList = lifeAreaRepository.findAllAreasByPlayerId(playerId);
-        return lifeAreaList;
-    }
-
     public LifeArea read(UUID lifeAreaId){
         LifeArea lifeArea = lifeAreaRepository.findById(lifeAreaId).orElseThrow(() -> new LifeAreaException("Essa Life Area não existe."));
         return lifeArea;
@@ -58,7 +53,8 @@ public class LifeAreaService {
     }
 
     public void createGoal(UUID lifeAreaId, String description, int metricValue, String metricUnit, int currentValue ){
-        LifeArea.Goal goal = new LifeArea.Goal(description, metricValue, metricUnit, currentValue);
+        LifeArea lifeArea = lifeAreaRepository.findById(lifeAreaId).orElseThrow(() -> new LifeAreaException("Área não encontrada."));
+        LifeArea.Goal goal = new LifeArea.Goal(description,lifeArea, metricValue, metricUnit, currentValue);
         goalRepository.save(goal);
     }
 
