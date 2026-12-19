@@ -74,6 +74,7 @@ public class LifeAreaService {
         return playerLifeAreas;
     }
 
+
     //listar detalhes da lifearea (atividades, quests, bosses)
 
     //listar progresso dos goals

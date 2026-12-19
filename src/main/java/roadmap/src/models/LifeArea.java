@@ -42,6 +42,7 @@ public class LifeArea {
     }
 
     @Entity
+    @Getter
     public static class Goal{
         @Id
         private UUID id;
@@ -74,7 +75,7 @@ public class LifeArea {
             this.currentValue = currentValue;
         }
 
-        private void completeGoal(){
+        public void completeGoal(){
             if (this.currentValue == this.metricValue){
                 this.completed = true;
             }

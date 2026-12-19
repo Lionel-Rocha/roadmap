@@ -4,6 +4,7 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import lombok.Getter;
 import lombok.Setter;
+import roadmap.src.services.XpCalculator;
 
 import java.time.Instant;
 import java.time.LocalDateTime;
@@ -30,7 +31,7 @@ public class Player {
     private int coins;
     private TimeZone timeZone;
     private Date creationDate;
-    private int globalXp;
+    private long globalXp;
     private int globalLvl;
 
     protected Player() {}
@@ -49,6 +50,16 @@ public class Player {
     public Date now(){
         ZonedDateTime playerDate = ZonedDateTime.now(ZoneId.of("BET"));
         return Date.from(playerDate.toInstant());
+    }
+
+    public void rewardXp(long amount) {
+        if (amount < 0) {
+            throw new IllegalArgumentException("Quantidade deve ser maior ou igual a 0");
+        }
+        this.globalXp += amount;
+
+        this.globalLvl = XpCalculator.levelFor(this.globalXp, Difficulty.valueOf("HARD").curveCoefficient());
+
     }
 
 }

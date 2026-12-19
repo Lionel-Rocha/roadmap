@@ -42,4 +42,5 @@ public class PlayerService {
         Player player = playerRepository.findById(playerId).orElseThrow();
         playerRepository.delete(player);
     }
+
 }
