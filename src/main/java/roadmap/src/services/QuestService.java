@@ -48,8 +48,8 @@ public class QuestService {
         }
     }
 
-    //domingo 23:59
-    @Scheduled(cron = "0 59 23 * * SUN", zone = "America/Sao_Paulo")
+    //segunda 00:00
+    @Scheduled(cron = "0 0 0 * * MON", zone = "America/Sao_Paulo")
     public void resetWeeklyQuests(){
         List<Quest> questList = questRepository.findAll();
         for (Quest quest : questList) {

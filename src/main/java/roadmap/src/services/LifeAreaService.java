@@ -58,6 +58,11 @@ public class LifeAreaService {
         goalRepository.save(goal);
     }
 
+    public LifeArea.Goal readGoal(UUID goalId){
+        LifeArea.Goal goal = goalRepository.findById(goalId).orElseThrow(() -> new GoalException("Objetivo não encontrado"));
+        return goal;
+    }
+
     public void removeGoal(UUID goalId){
         LifeArea.Goal goal = goalRepository.findById(goalId).orElseThrow(() -> new GoalException("Objetivo não encontrado."));
         goalRepository.delete(goal);
@@ -66,6 +71,14 @@ public class LifeAreaService {
     public void updateGoal(UUID goalId, int currentValue){
         LifeArea.Goal goal = goalRepository.findById(goalId).orElseThrow(() -> new GoalException("Objetivo não encontrado."));
         goal.updateGoal(currentValue);
+        goalRepository.save(goal);
+    }
+
+    public void updateGoalInformation(UUID goalId, String description){
+        LifeArea.Goal goal = goalRepository.findById(goalId).orElseThrow(() -> new GoalException(("Objetivo não encontrado.")));
+        if (!description.isEmpty()){
+            goal.setDescription(description);
+        }
         goalRepository.save(goal);
     }
 

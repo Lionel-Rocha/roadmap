@@ -1,15 +1,19 @@
 package roadmap.src.controllers;
 
+import org.springframework.boot.web.server.Http2;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 import roadmap.src.dto.GoalCreationRequest;
+import roadmap.src.dto.GoalInformationUpdateRequest;
+import roadmap.src.dto.GoalUpdateRequest;
+import roadmap.src.models.LifeArea;
 import roadmap.src.repositories.GoalRepository;
 import roadmap.src.repositories.LifeAreaRepository;
 import roadmap.src.services.LifeAreaService;
+import tools.jackson.databind.ObjectMapper;
+
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/goals")
@@ -34,4 +38,51 @@ public class GoalController {
             return new ResponseEntity<>(msg, HttpStatus.INTERNAL_SERVER_ERROR);
         }
     }
+
+    //read específico
+
+    @GetMapping("/{goalId}")
+    public ResponseEntity<String> read(@PathVariable String goalId){
+        try{
+            UUID id = UUID.fromString(goalId);
+            LifeArea.Goal goal = lifeAreaService.readGoal(id);
+            String json = new ObjectMapper().writeValueAsString(goal);
+            return new ResponseEntity<>(json, HttpStatus.OK);
+        }catch (Exception e) {
+            String msg = """
+            Houve um erro na leitura do objetivo.
+            Detalhes: %s
+            """.formatted(e.getMessage());
+            return new ResponseEntity<>(msg, HttpStatus.INTERNAL_SERVER_ERROR);
+        }
+
+    }
+
+    //update current value
+    public ResponseEntity<String> update(@RequestBody GoalUpdateRequest request){
+        try{
+            lifeAreaService.updateGoal(request.goalId(), request.currentValue());
+            return new ResponseEntity<>("Atualização feita no objetivo " + request.goalId(), HttpStatus.OK);
+        } catch (Exception e){
+            String msg = """
+            Houve um erro na leitura do objetivo.
+            Detalhes: %s
+            """.formatted(e.getMessage());
+            return new ResponseEntity<>(msg, HttpStatus.INTERNAL_SERVER_ERROR);
+        }
+    }
+
+    public ResponseEntity<String> updateInformation(@RequestBody GoalInformationUpdateRequest request){
+        try{
+            lifeAreaService.updateGoalInformation(UUID.fromString(request.goalId()), request.description());
+        }
+    }
+
+    //delete
+
+
+
+    //get all da área
+
+    //get all do player
 }

@@ -50,6 +50,7 @@ public class LifeArea {
         @ManyToOne
         @JoinColumn(name = "life_area_id")
         private LifeArea lifeArea;
+        @Setter
         private String description;
         private int metricValue;
         private String metricUnit;
