@@ -1,6 +1,7 @@
 package roadmap.src.services;
 
 import roadmap.src.exceptions.GoalException;
+import roadmap.src.exceptions.LifeAreaException;
 import roadmap.src.exceptions.PlayerException;
 import roadmap.src.models.LifeArea;
 import roadmap.src.models.Player;
@@ -42,7 +43,7 @@ public class CompletionService {
 
     public void completeQuest(UUID questId){
         Quest quest = questRepository.findById(questId).orElseThrow(() -> new GoalException("Objetivo não encontrado."));
-        LifeArea lifeArea = quest.getLifeArea();
+        LifeArea lifeArea = lifeAreaRepository.findById(quest.getLifeAreaId()).orElseThrow(() -> new LifeAreaException("Área não encontrada."));
         UUID playerId = lifeArea.getPlayerId();
         Player player = playerRepository.findById(playerId).orElseThrow();
 
