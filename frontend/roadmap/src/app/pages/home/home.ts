@@ -5,8 +5,12 @@ import { PlayerService } from '../../../../core/services/player.service';
 import {LifeAreaService} from '../../../../core/services/lifearea.service';
 import {Player} from '../../models/player';
 import {LifeArea} from '../../models/lifearea';
+import {LifeareasAll} from '../lifeareas-all/lifeareas-all';
+import {MatIcon} from '@angular/material/icon';
+import {MatIconButton} from '@angular/material/button';
+import {RouterLink} from '@angular/router';
 @Component({
-  imports: [CommonModule, RouterModule],
+  imports: [CommonModule, RouterModule, LifeareasAll, MatIcon, MatIconButton],
   selector: 'app-home',
   styleUrl: './home.css',
   templateUrl: './home.html',

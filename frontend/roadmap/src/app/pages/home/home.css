@@ -1,0 +1,18 @@
+.home-container {
+  display: flex;
+  gap: 24px;              /* espaço entre os dois painéis */
+  padding: 24px;
+  align-items: flex-start; /* alinha no topo */
+}
+
+.player-panel {
+  flex: 0 0 250px;         /* largura fixa de 250px, não cresce nem encolhe */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.areas-panel {
+  flex: 1;                 /* ocupa o resto do espaço */
+}
