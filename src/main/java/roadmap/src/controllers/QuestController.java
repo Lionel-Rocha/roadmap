@@ -9,6 +9,7 @@ import roadmap.src.services.QuestService;
 import tools.jackson.databind.ObjectMapper;
 
 import java.time.LocalDate;
+import java.time.ZoneId;
 import java.time.temporal.TemporalAccessor;
 import java.util.List;
 import java.util.UUID;
@@ -25,14 +26,14 @@ public class QuestController {
     @PostMapping("/create")
     public ResponseEntity<String> create(QuestCreationRequest request){
         try{
-            LocalDate localDate = LocalDate.from((TemporalAccessor) request.date());
+            LocalDate localDate = LocalDate.parse(request.date());
             questService.createQuest(UUID.fromString(request.lifeAreaId()), request.name(),request.type(), request.description(), localDate);
             return new ResponseEntity<>("Quest criada com sucesso", HttpStatus.OK);
         } catch (Exception e) {
             String msg = """
             Houve um erro interno na criação da quest.
             Detalhes: %s
-            """.formatted(e.getMessage());
+            """.formatted(e);
             return new ResponseEntity<>(msg , HttpStatus.INTERNAL_SERVER_ERROR);
         }
 

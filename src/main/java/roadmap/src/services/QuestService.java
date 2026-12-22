@@ -22,9 +22,14 @@ public class QuestService {
     }
 
     public void createQuest(UUID lifeAreaId, String name, String type, String description, LocalDate date){
-        QuestType typeEnum = QuestType.valueOf(type);
-        Quest newquest = new Quest(lifeAreaId, typeEnum, name, description, false, date);
-        questRepository.save(newquest);
+       try{
+           QuestType typeEnum = QuestType.valueOf(type);
+           Quest newquest = new Quest(lifeAreaId, typeEnum, name, description, false, date);
+           questRepository.save(newquest);
+       } catch (Exception e) {
+           System.out.println(e);
+       }
+
     }
 
     public void markAsCompleted(UUID questId){
