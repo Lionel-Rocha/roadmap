@@ -98,7 +98,7 @@ public class LifeAreaService {
     }
 
     public List<LifeArea.Goal> listAllFromPlayer(UUID playerId){
-        List<LifeArea.Goal> goalList = goalRepository.findAllByPlayerId(playerId);
+        List<LifeArea.Goal> goalList = goalRepository.findAllByLifeAreaPlayerId(playerId);
         return goalList;
     }
 

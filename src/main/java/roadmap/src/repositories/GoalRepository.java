@@ -10,5 +10,5 @@ import java.util.UUID;
 @Repository
 public interface GoalRepository extends JpaRepository<LifeArea.Goal, UUID> {
     List<LifeArea.Goal> findAllByLifeAreaId(UUID lifeAreaId);
-    List<LifeArea.Goal> findAllByPlayerId(UUID playerId);
+    List<LifeArea.Goal> findAllByLifeAreaPlayerId(UUID playerId);
 }

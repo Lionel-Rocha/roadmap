@@ -1,14 +1,18 @@
 package roadmap.src.services;
 
+import org.springframework.cglib.core.Local;
 import org.springframework.scheduling.annotation.Scheduled;
+import org.springframework.stereotype.Service;
 import roadmap.src.exceptions.QuestException;
 import roadmap.src.models.Quest;
 import roadmap.src.models.QuestType;
 import roadmap.src.repositories.QuestRepository;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 
+@Service
 public class QuestService {
 
     private final QuestRepository questRepository;
@@ -17,9 +21,9 @@ public class QuestService {
         this.questRepository = questRepository;
     }
 
-    public void createQuest(UUID lifeAreaId, String name, String type, String description){
+    public void createQuest(UUID lifeAreaId, String name, String type, String description, LocalDate date){
         QuestType typeEnum = QuestType.valueOf(type);
-        Quest newquest = new Quest(lifeAreaId, typeEnum, name, description, false);
+        Quest newquest = new Quest(lifeAreaId, typeEnum, name, description, false, date);
         questRepository.save(newquest);
     }
 
@@ -70,5 +74,10 @@ public class QuestService {
         }
     }
 
+    public void assignDate(UUID questId, LocalDate date){
+        Quest quest = questRepository.findById(questId).orElseThrow(() -> new QuestException("Quest não encontrada"));
+        quest.setDate(date);
+        questRepository.save(quest);
+    }
 
 }

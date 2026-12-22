@@ -25,8 +25,6 @@ public class LifeArea {
     @Enumerated(EnumType.STRING)
     private Difficulty difficulty;
     private double curveCoefficient;
-    @OneToMany(mappedBy = "lifeArea", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<Goal> goals;
 
     protected LifeArea(){}
 
