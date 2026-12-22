@@ -87,6 +87,20 @@ public class LifeAreaService {
         return playerLifeAreas;
     }
 
+    public void deleteGoal(UUID goalId){
+        LifeArea.Goal goal = goalRepository.findById(goalId).orElseThrow(() -> new GoalException("Objetivo não encontrado."));
+        goalRepository.delete(goal);
+    }
+
+    public List<LifeArea.Goal> listAllFromLifeArea(UUID lifeAreaId){
+        List<LifeArea.Goal> goalList = goalRepository.findAllByLifeAreaId(lifeAreaId);
+        return goalList;
+    }
+
+    public List<LifeArea.Goal> listAllFromPlayer(UUID playerId){
+        List<LifeArea.Goal> goalList = goalRepository.findAllByPlayerId(playerId);
+        return goalList;
+    }
 
     //listar detalhes da lifearea (atividades, quests, bosses)
 

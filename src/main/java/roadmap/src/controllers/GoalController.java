@@ -13,6 +13,7 @@ import roadmap.src.repositories.LifeAreaRepository;
 import roadmap.src.services.LifeAreaService;
 import tools.jackson.databind.ObjectMapper;
 
+import java.util.List;
 import java.util.UUID;
 
 @RestController
@@ -59,6 +60,7 @@ public class GoalController {
     }
 
     //update current value
+    @PostMapping("/update")
     public ResponseEntity<String> update(@RequestBody GoalUpdateRequest request){
         try{
             lifeAreaService.updateGoal(request.goalId(), request.currentValue());
@@ -72,17 +74,45 @@ public class GoalController {
         }
     }
 
+    @PostMapping("/update-information")
     public ResponseEntity<String> updateInformation(@RequestBody GoalInformationUpdateRequest request){
         try{
             lifeAreaService.updateGoalInformation(UUID.fromString(request.goalId()), request.description());
+            return new ResponseEntity<>("Objetivo atualizado", HttpStatus.OK);
+        } catch (Exception e){
+            String msg = """
+            Houve um erro na atualização do objetivo.
+            Detalhes: %s
+            """.formatted(e.getMessage());
+            return new ResponseEntity<>(msg, HttpStatus.INTERNAL_SERVER_ERROR);
         }
     }
 
-    //delete
+    @DeleteMapping("/{goalId}")
+    public ResponseEntity<String> delete(@PathVariable String goalId){
+        try{
+            lifeAreaService.deleteGoal(UUID.fromString(goalId));
+            return new ResponseEntity<>("Objetivo removido com sucesso", HttpStatus.OK);
+        } catch (Exception e){
+            String msg = """
+            Houve um erro na remoção do objetivo.
+            Detalhes: %s
+            """.formatted(e.getMessage());
+            return new ResponseEntity<>(msg, HttpStatus.INTERNAL_SERVER_ERROR);
+        }
+    }
 
+    @GetMapping("/area/{areaId}")
+    public ResponseEntity<String> listAllFromArea(@PathVariable String areaId){
+        List<LifeArea.Goal> goalList = lifeAreaService.listAllFromLifeArea(UUID.fromString(areaId));
+        String json = new ObjectMapper().writeValueAsString(goalList);
+        return new ResponseEntity<>(json, HttpStatus.OK);
+    }
 
-
-    //get all da área
-
-    //get all do player
+    @GetMapping("/player/{playerId}")
+    public ResponseEntity<String> listAllFromPlayer(@PathVariable String playerId){
+        List<LifeArea.Goal> goalList = lifeAreaService.listAllFromPlayer(UUID.fromString(playerId));
+        String json = new ObjectMapper().writeValueAsString(goalList);
+        return new ResponseEntity<>(json, HttpStatus.OK);
+    }
 }
