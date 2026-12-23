@@ -8,6 +8,11 @@ export interface Quest {
   date: string;
 }
 
+export interface QuestByDateRequest{
+  playerId: string;
+  date: string;
+}
+
 export interface QuestCreationRequest{
   lifeAreaId: string;
   type: string;

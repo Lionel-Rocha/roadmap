@@ -1,1 +1,18 @@
-<p>lifeareas-grid works!</p>
+<div>
+  <p>{{this.lifeAreaInformation?.name}}</p>
+  <p>{{this.lifeAreaInformation?.level}}</p>
+  <p>{{this.lifeAreaInformation?.xp}}</p>
+
+  <h2>Quests</h2>
+
+  @for (quest of this.quests; track quest.id){
+    <p>{{quest.name}}</p>
+  }
+
+  <h2>Objetivos</h2>
+
+  @for (goal of this.goals; track goal.id){
+    <p>{{goal.description}}</p>
+  }
+
+</div>

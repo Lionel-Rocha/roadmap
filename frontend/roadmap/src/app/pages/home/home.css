@@ -5,6 +5,12 @@
   align-items: flex-start; /* alinha no topo */
 }
 
+.content-container{
+  display: flex;
+  flex-direction: column;
+  gap: 5rem;
+}
+
 .player-panel {
   flex: 0 0 250px;         /* largura fixa de 250px, não cresce nem encolhe */
   display: flex;

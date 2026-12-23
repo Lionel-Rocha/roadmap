@@ -9,8 +9,9 @@ import {LifeareasAll} from '../lifeareas-all/lifeareas-all';
 import {MatIcon} from '@angular/material/icon';
 import {MatIconButton} from '@angular/material/button';
 import {RouterLink} from '@angular/router';
+import {Tasks} from '../../layout/tasks/tasks';
 @Component({
-  imports: [CommonModule, RouterModule, LifeareasAll, MatIcon, MatIconButton],
+  imports: [CommonModule, RouterModule, LifeareasAll, MatIcon, MatIconButton, Tasks],
   selector: 'app-home',
   styleUrl: './home.css',
   templateUrl: './home.html',
