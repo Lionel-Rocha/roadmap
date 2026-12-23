@@ -1,0 +1,29 @@
+<h2 mat-dialog-title>{{ data.quest.name }}</h2>
+
+<mat-dialog-content>
+  <dl class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2">
+    <dt class="font-semibold">Tipo</dt>
+    <dd>{{ data.quest.type }}</dd>
+
+    <dt class="font-semibold">Nome</dt>
+    <dd>{{ data.quest.name }}</dd>
+
+    <dt class="font-semibold">Concluída</dt>
+    <dd>{{ data.quest.completed ? 'Sim' : 'Não' }}</dd>
+
+    <dt class="font-semibold">Descrição</dt>
+    <dd>{{ data.quest.description || '—' }}</dd>
+
+    <dt class="font-semibold">Data</dt>
+    <dd>{{ data.quest.date }}</dd>
+
+    @if (data.lifeAreaName) {
+      <dt class="font-semibold">Área</dt>
+      <dd>{{ data.lifeAreaName }}</dd>
+    }
+  </dl>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button mat-dialog-close>Fechar</button>
+</mat-dialog-actions>

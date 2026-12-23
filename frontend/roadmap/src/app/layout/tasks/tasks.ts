@@ -1,4 +1,4 @@
-import {Component, OnInit} from '@angular/core';
+import {Component, inject, OnInit} from '@angular/core';
 import {
   MatCell, MatCellDef,
   MatColumnDef,
@@ -13,6 +13,8 @@ import {formatDate} from '@angular/common';
 import {Quest} from '../../models/quest';
 import {LifeAreaService} from '../../../../core/services/lifearea.service';
 import {forkJoin} from 'rxjs';
+import {TaskDetailsData, TaskDetailsDialog} from '../task-details/task-details';
+import {MatDialog} from '@angular/material/dialog';
 
 @Component({
   imports: [
@@ -48,6 +50,21 @@ export class Tasks implements OnInit {
         this.dataSource.data = quests;
         console.log(this.dataSource.data);
       });
+  }
+
+  private dialog = inject(MatDialog);
+
+  openQuestDialog(quest: Quest) {
+    const data: TaskDetailsData = {
+      quest,
+      lifeAreaName: this.lifeAreaNames.get(quest.lifeAreaId),
+    };
+
+    this.dialog.open(TaskDetailsDialog, {
+      width: '480px',
+      data,
+      autoFocus: false,
+    });
   }
 
 }
