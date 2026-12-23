@@ -3,6 +3,7 @@ package roadmap.src.controllers;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import roadmap.src.dto.QuestByDateRequest;
 import roadmap.src.dto.QuestCreationRequest;
 import roadmap.src.models.Quest;
 import roadmap.src.services.QuestService;
@@ -24,7 +25,7 @@ public class QuestController {
     }
 
     @PostMapping("/create")
-    public ResponseEntity<String> create(QuestCreationRequest request){
+    public ResponseEntity<String> create(@RequestBody QuestCreationRequest request){
         try{
             LocalDate localDate = LocalDate.parse(request.date());
             questService.createQuest(UUID.fromString(request.lifeAreaId()), request.name(),request.type(), request.description(), localDate);
@@ -54,6 +55,21 @@ public class QuestController {
         return new ResponseEntity<>(msg, HttpStatus.INTERNAL_SERVER_ERROR);
     }
 
+    }
+
+    @PostMapping("/date")
+    public ResponseEntity<String> allQuestsByDate(@RequestBody QuestByDateRequest request){
+        try{
+            List<Quest> questList = questService.getDateQuests(LocalDate.parse(request.date()), UUID.fromString(request.playerId()));
+            String json = new ObjectMapper().writeValueAsString(questList);
+            return new ResponseEntity<>(json, HttpStatus.OK);
+        } catch (Exception e) {
+            String msg = """
+            Houve um erro interno.
+            Detalhes: %s
+            """.formatted(e.getMessage());
+            return new ResponseEntity<>(msg, HttpStatus.INTERNAL_SERVER_ERROR);
+        }
     }
 
 }

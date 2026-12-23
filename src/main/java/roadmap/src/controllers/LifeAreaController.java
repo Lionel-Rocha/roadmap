@@ -50,4 +50,19 @@ public class LifeAreaController {
             return new ResponseEntity<>(msg, HttpStatus.INTERNAL_SERVER_ERROR);
         }
     }
+
+    @GetMapping("/{lifeAreaId}")
+    public ResponseEntity<String> lifeArea(@PathVariable String lifeAreaId){
+        try{
+            LifeArea lifeArea = lifeAreaService.read(UUID.fromString(lifeAreaId));
+            String json = new ObjectMapper().writeValueAsString(lifeArea);
+            return new ResponseEntity<>(json, HttpStatus.OK);
+        } catch (Exception e) {
+            String msg = """
+            Houve um erro interno na listagem das áreas.
+            Detalhes: %s
+            """.formatted(e.getMessage());
+            return new ResponseEntity<>(msg, HttpStatus.INTERNAL_SERVER_ERROR);
+        }
+    }
 }

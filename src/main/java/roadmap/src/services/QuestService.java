@@ -85,4 +85,9 @@ public class QuestService {
         questRepository.save(quest);
     }
 
+    public List<Quest> getDateQuests(LocalDate date, UUID playerId){
+        List<Quest> questList = questRepository.findAllByDateAndPlayerId(date, playerId);
+        return questList;
+    }
+
 }
