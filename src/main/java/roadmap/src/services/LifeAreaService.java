@@ -38,10 +38,10 @@ public class LifeAreaService {
 
     public void update(UUID lifeAreaId, String name, String icon){
            LifeArea lifeArea = lifeAreaRepository.findById(lifeAreaId).orElseThrow(() -> new LifeAreaException("Essa Life Area não existe."));
-           if (name != null){
+           if (!name.isBlank()){
                lifeArea.setName(name);
            }
-           if (icon != null){
+           if (!icon.isBlank()){
                lifeArea.setIcon(icon);
            }
            lifeAreaRepository.save(lifeArea);

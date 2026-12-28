@@ -74,7 +74,7 @@ public class GoalController {
         }
     }
 
-    @PostMapping("/update-information")
+    @PutMapping("/update-information")
     public ResponseEntity<String> updateInformation(@RequestBody GoalInformationUpdateRequest request){
         try{
             lifeAreaService.updateGoalInformation(UUID.fromString(request.goalId()), request.description());
