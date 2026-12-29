@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { of } from 'rxjs';
+import { HttpErrorResponse } from '@angular/common/http';
+import { of, throwError } from 'rxjs';
 import { MediaTrackerEntry } from '../../models/media-tracker';
 import { MediaTrackerService } from '../../../../core/services/media-tracker.service';
 import { MediaTracker } from './media-tracker';
@@ -34,7 +35,17 @@ describe('MediaTracker', () => {
           read: () => of(book),
           create: () => of(book),
           update: () => of(book),
-          searchBooks: () => of({ items: [] }),
+          searchBooks: () => of({
+            docs: [{
+              key: '/works/OL123W',
+              title: 'The Example Book',
+              author_name: ['A. Writer'],
+              first_publish_year: 2024,
+              subject: ['Fiction', 'Adventure', 'Drama', 'History'],
+              cover_i: 12345,
+              first_sentence: ['An example opening sentence.'],
+            }],
+          }),
           searchFilms: () => of({ search: [] }),
           filmDetails: () => of({ entities: {} }),
           entityLabels: () => of({ entities: {} }),
@@ -66,6 +77,23 @@ describe('MediaTracker', () => {
     expect(fixture.nativeElement.textContent).toContain('Sua coleção ainda está vazia');
   });
 
+  it('maps Open Library results to book cover and metadata', () => {
+    const component = fixture.componentInstance;
+    component.searchQuery = 'The Example Book';
+    component.search();
+
+    expect(component.searchResults).toEqual([{
+      externalId: '/works/OL123W',
+      type: 'BOOK',
+      title: 'The Example Book',
+      coverUrl: 'https://covers.openlibrary.org/b/id/12345-M.jpg',
+      summary: 'An example opening sentence.',
+      year: 2024,
+      creator: 'A. Writer',
+      genre: 'Fiction, Adventure, Drama',
+    }]);
+  });
+
   it('edits and saves a personal opinion', () => {
     const component = fixture.componentInstance;
     component.editEntry(book);
@@ -74,5 +102,26 @@ describe('MediaTracker', () => {
 
     expect(component.draft).toBeNull();
     expect(component.entries[0].id).toBe(book.id);
+  });
+
+  it('explains when the backend cannot be reached while saving', () => {
+    const component = fixture.componentInstance;
+    const tracker = TestBed.inject(MediaTrackerService);
+    vi.spyOn(tracker, 'create').mockReturnValue(throwError(() => new HttpErrorResponse({ status: 0 })));
+    component.selectResult({
+      externalId: '/works/OL123W',
+      type: 'BOOK',
+      title: 'A New Book',
+      coverUrl: '',
+      summary: '',
+      year: null,
+      creator: '',
+      genre: '',
+    });
+
+    component.saveEntry();
+
+    expect(component.saveError).toContain('localhost:8080');
+    expect(component.saving).toBe(false);
   });
 });

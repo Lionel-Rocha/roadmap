@@ -1,4 +1,5 @@
 import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { forkJoin, Observable, of } from 'rxjs';
@@ -110,17 +111,19 @@ export class MediaTracker implements OnInit {
     this.catalogError = null;
     this.searchResults = [];
     const request: Observable<MediaSearchResult[]> = this.activeType === 'BOOK'
-      ? this.trackerService.searchBooks(query).pipe(map(response => (response.items ?? []).map(item => {
-        const info = item.volumeInfo;
+      ? this.trackerService.searchBooks(query).pipe(map(response => (response.docs ?? []).map(book => {
+        const firstSentence = Array.isArray(book.first_sentence)
+          ? book.first_sentence[0]
+          : book.first_sentence;
         return {
-          externalId: item.id,
+          externalId: book.key,
           type: 'BOOK' as const,
-          title: info.title ?? 'Título desconhecido',
-          coverUrl: (info.imageLinks?.thumbnail ?? info.imageLinks?.smallThumbnail ?? '').replace(/^http:/, 'https:'),
-          summary: info.description ?? '',
-          year: this.yearFromDate(info.publishedDate),
-          creator: info.authors?.join(', ') ?? '',
-          genre: info.categories?.join(', ') ?? '',
+          title: book.title ?? 'Título desconhecido',
+          coverUrl: book.cover_i ? `https://covers.openlibrary.org/b/id/${book.cover_i}-M.jpg` : '',
+          summary: firstSentence ?? '',
+          year: book.first_publish_year ?? null,
+          creator: book.author_name?.join(', ') ?? '',
+          genre: book.subject?.slice(0, 3).join(', ') ?? '',
         };
       })))
       : this.trackerService.searchFilms(query).pipe(map(response => (response.search ?? []).map(result => ({
@@ -317,7 +320,7 @@ export class MediaTracker implements OnInit {
       },
       error: error => {
         console.error('Failed to save media tracker entry:', error);
-        this.saveError = 'Não foi possível salvar. Confira os dados e tente novamente.';
+        this.saveError = this.describeSaveError(error);
         this.saving = false;
         this.changeDetector.markForCheck();
       },
@@ -358,5 +361,20 @@ export class MediaTracker implements OnInit {
   private yearFromDate(value: string | undefined): number | null {
     const match = value?.match(/\d{4}/);
     return match ? Number(match[0]) : null;
+  }
+
+  private describeSaveError(error: unknown): string {
+    if (!(error instanceof HttpErrorResponse)) {
+      return 'Não foi possível salvar. Tente novamente.';
+    }
+    if (error.status === 0) {
+      return 'Não foi possível conectar à API em localhost:8080. Inicie o backend e tente novamente.';
+    }
+    const responseMessage = typeof error.error === 'string'
+      ? error.error
+      : error.error?.detail ?? error.error?.message;
+    return responseMessage
+      ? `Falha ao salvar (${error.status}): ${responseMessage}`
+      : `Falha ao salvar (HTTP ${error.status}). Confira os logs do backend.`;
   }
 }

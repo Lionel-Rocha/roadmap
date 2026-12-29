@@ -24,9 +24,13 @@ export class MediaTrackerService {
     return this.api.put<MediaTrackerEntry>(`/media-tracker/entry/${entryId}`, entry);
   }
 
-  searchBooks(query: string): Observable<GoogleBooksResponse> {
-    return this.http.get<GoogleBooksResponse>('https://www.googleapis.com/books/v1/volumes', {
-      params: { q: query, maxResults: '12', printType: 'books' },
+  searchBooks(query: string): Observable<OpenLibrarySearchResponse> {
+    return this.http.get<OpenLibrarySearchResponse>('https://openlibrary.org/search.json', {
+      params: {
+        q: query,
+        limit: '12',
+        fields: 'key,title,author_name,first_publish_year,subject,cover_i,first_sentence',
+      },
     });
   }
 
@@ -76,17 +80,15 @@ export class MediaTrackerService {
   }
 }
 
-export interface GoogleBooksResponse {
-  items?: Array<{
-    id: string;
-    volumeInfo: {
-      title?: string;
-      authors?: string[];
-      publishedDate?: string;
-      description?: string;
-      categories?: string[];
-      imageLinks?: { thumbnail?: string; smallThumbnail?: string };
-    };
+export interface OpenLibrarySearchResponse {
+  docs?: Array<{
+    key: string;
+    title?: string;
+    author_name?: string[];
+    first_publish_year?: number;
+    subject?: string[];
+    cover_i?: number;
+    first_sentence?: string | string[];
   }>;
 }
 

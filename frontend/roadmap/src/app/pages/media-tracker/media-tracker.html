@@ -19,7 +19,7 @@
         <p class="eyebrow">CATÁLOGO PÚBLICO</p>
         <h2 id="catalog-title">Adicionar {{ activeType === 'BOOK' ? 'um livro' : 'um filme' }}</h2>
       </div>
-      <span class="source-label">{{ activeType === 'BOOK' ? 'Google Books' : 'Wikidata + Wikipedia' }}</span>
+      <span class="source-label">{{ activeType === 'BOOK' ? 'Open Library' : 'Wikidata + Wikipedia' }}</span>
     </div>
     <form class="search-form" (submit)="$event.preventDefault(); search()">
       <label class="sr-only" for="catalog-search">Buscar por título</label>
