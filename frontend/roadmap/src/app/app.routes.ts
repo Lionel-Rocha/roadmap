@@ -1,6 +1,4 @@
 import { Routes } from '@angular/router';
-import {LifeareasGrid} from './pages/lifeareas-grid/lifeareas-grid';
-
 export const routes: Routes = [
   {
     path: '',
@@ -26,6 +24,10 @@ export const routes: Routes = [
   {
     path:'profile',
     loadComponent:() => import('./pages/profile/profile').then(m => m.Profile),
+  },
+  {
+    path: 'trackers',
+    loadComponent: () => import('./pages/media-tracker/media-tracker').then(m => m.MediaTracker),
   }
 
 ];

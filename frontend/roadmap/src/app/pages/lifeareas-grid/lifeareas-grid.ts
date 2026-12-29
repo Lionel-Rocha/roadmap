@@ -1,5 +1,6 @@
 import { ChangeDetectorRef, Component, inject, OnDestroy, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
+import { RouterLink } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
 import { forkJoin, throwError } from 'rxjs';
 import { switchMap, tap } from 'rxjs/operators';
@@ -11,10 +12,14 @@ import { Boss } from '../../models/boss';
 import { Goal } from '../../models/goal';
 import { LifeArea } from '../../models/lifearea';
 import { Quest } from '../../models/quest';
+import { MediaTrackerEntry, monthsAgoDate } from '../../models/media-tracker';
+import { MediaTrackerService } from '../../../../core/services/media-tracker.service';
 import { ActivityDetailsData, ActivityDetailsDialog } from './activity-details-dialog';
 
+const PLAYER_ID = '46f90037-0ccb-4d47-b968-bc31d67f4b83';
+
 @Component({
-  imports: [],
+  imports: [RouterLink],
   selector: 'app-lifeareas-grid',
   styleUrl: './lifeareas-grid.css',
   templateUrl: './lifeareas-grid.html',
@@ -36,12 +41,29 @@ export class LifeareasGrid implements OnInit, OnDestroy {
   editedGoalValue: number | null = null;
   savingGoalValue = false;
   goalUpdateError: string | null = null;
+  mindGallery: MediaTrackerEntry[] = [];
+  galleryWindow: 1 | 3 | 6 = 1;
+  loadingMindGallery = false;
+  mindGalleryError: string | null = null;
+
+  get isMindArea(): boolean {
+    const name = this.lifeAreaInformation?.name.trim().toLocaleLowerCase('pt-BR');
+    return name === 'mind' || name === 'mente';
+  }
+
+  get recentMedia(): MediaTrackerEntry[] {
+    const cutoff = monthsAgoDate(this.galleryWindow);
+    return this.mindGallery.filter(entry =>
+      entry.finishDate && new Date(`${entry.finishDate}T00:00:00`) >= cutoff,
+    );
+  }
 
   constructor(
     private lifeAreaService: LifeAreaService,
     private questService: QuestService,
     private goalService: GoalService,
     private bossService: BossService,
+    private mediaTrackerService: MediaTrackerService,
     private changeDetector: ChangeDetectorRef,
   ) {}
 
@@ -77,6 +99,9 @@ export class LifeareasGrid implements OnInit, OnDestroy {
         this.quests = quests;
         this.goals = goals;
         this.bosses = bosses;
+        if (this.isMindArea) {
+          this.loadMindGallery();
+        }
         this.loading = false;
         this.changeDetector.markForCheck();
       },
@@ -207,6 +232,28 @@ export class LifeareasGrid implements OnInit, OnDestroy {
 
   private refreshGoalUpdateWindow(): void {
     this.canUpdateGoalValues = this.isGoalUpdateWindowOpen();
+  }
+
+  setGalleryWindow(months: 1 | 3 | 6): void {
+    this.galleryWindow = months;
+  }
+
+  private loadMindGallery(): void {
+    this.loadingMindGallery = true;
+    this.mindGalleryError = null;
+    this.mediaTrackerService.list(PLAYER_ID).subscribe({
+      next: entries => {
+        this.mindGallery = entries;
+        this.loadingMindGallery = false;
+        this.changeDetector.markForCheck();
+      },
+      error: error => {
+        console.error('Failed to load the Mind media gallery:', error);
+        this.mindGalleryError = 'Não foi possível carregar a galeria de livros e filmes.';
+        this.loadingMindGallery = false;
+        this.changeDetector.markForCheck();
+      },
+    });
   }
 
   openActivity(data: ActivityDetailsData): void {

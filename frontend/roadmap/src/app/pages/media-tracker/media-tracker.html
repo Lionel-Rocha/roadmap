@@ -1,0 +1,191 @@
+<main class="tracker-page">
+  <header class="tracker-header">
+    <div>
+      <p class="eyebrow">SEUS MOMENTOS FAVORITOS</p>
+      <h1>Livros &amp; filmes</h1>
+      <p>Acompanhe suas leituras e sessões, guarde suas opiniões e celebre cada conclusão.</p>
+    </div>
+    <div class="xp-note"><span aria-hidden="true">✦</span> +100 XP por item concluído</div>
+  </header>
+
+  <nav class="media-tabs" aria-label="Tipo de mídia">
+    <button type="button" [class.active]="activeType === 'BOOK'" [attr.aria-pressed]="activeType === 'BOOK'" (click)="setType('BOOK')">Livros</button>
+    <button type="button" [class.active]="activeType === 'FILM'" [attr.aria-pressed]="activeType === 'FILM'" (click)="setType('FILM')">Filmes</button>
+  </nav>
+
+  <section class="catalog-panel" aria-labelledby="catalog-title">
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow">CATÁLOGO PÚBLICO</p>
+        <h2 id="catalog-title">Adicionar {{ activeType === 'BOOK' ? 'um livro' : 'um filme' }}</h2>
+      </div>
+      <span class="source-label">{{ activeType === 'BOOK' ? 'Google Books' : 'Wikidata + Wikipedia' }}</span>
+    </div>
+    <form class="search-form" (submit)="$event.preventDefault(); search()">
+      <label class="sr-only" for="catalog-search">Buscar por título</label>
+      <input id="catalog-search" type="search" [(ngModel)]="searchQuery" name="searchQuery"
+        [placeholder]="activeType === 'BOOK' ? 'Buscar livros por título ou autor' : 'Buscar filmes por título'"
+        [disabled]="searching" />
+      <button type="submit" [disabled]="searching || !searchQuery.trim()">
+        {{ searching ? 'Buscando...' : 'Buscar' }}
+      </button>
+    </form>
+    @if (catalogError) {
+      <p class="inline-message error-message" role="alert">{{ catalogError }}</p>
+    }
+    @if (searchResults.length) {
+      <div class="search-results" aria-label="Resultados da busca">
+        @for (result of searchResults; track result.externalId) {
+          <button type="button" class="search-result" (click)="selectResult(result)">
+            <span class="result-cover">
+              @if (result.coverUrl) {
+                <img [src]="result.coverUrl" [alt]="'Capa de ' + result.title" />
+              } @else {
+                <span aria-hidden="true">{{ result.type === 'BOOK' ? '▤' : '▶' }}</span>
+              }
+            </span>
+            <span class="result-copy">
+              <strong>{{ result.title }}</strong>
+              <span>{{ result.creator || result.summary || 'Sem descrição disponível no catálogo.' }}</span>
+              @if (result.year) { <small>{{ result.year }}</small> }
+            </span>
+            <span class="add-symbol" aria-hidden="true">+</span>
+          </button>
+        }
+      </div>
+    }
+  </section>
+
+  @if (draft; as entryForm) {
+    <section class="editor-panel" aria-labelledby="editor-title">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">{{ editingEntryId ? 'ATUALIZE SEUS DADOS' : 'NOVO ITEM' }}</p>
+          <h2 id="editor-title">{{ editingEntryId ? 'Editar registro' : 'Detalhes do registro' }}</h2>
+        </div>
+        <button type="button" class="close-button" aria-label="Fechar editor" (click)="closeEditor()">×</button>
+      </div>
+      @if (loadingFilmDetails) {
+        <p class="inline-message">Buscando pôster, diretor e gênero no Wikidata...</p>
+      }
+      <form class="entry-form" (ngSubmit)="saveEntry()">
+        <label>Título
+          <input [(ngModel)]="entryForm.title" name="title" required maxlength="300" />
+        </label>
+        <div class="form-row">
+          <label>{{ activeType === 'BOOK' ? 'Autor(a)' : 'Diretor(a)' }}
+            <input [(ngModel)]="entryForm.creator" name="creator" />
+          </label>
+          <label>Ano
+            <input type="number" [(ngModel)]="entryForm.year" name="year" min="0" max="9999" />
+          </label>
+        </div>
+        <label>Gênero
+          <input [(ngModel)]="entryForm.genre" name="genre" />
+        </label>
+        <label>URL da capa ou pôster
+          <input type="url" [(ngModel)]="entryForm.coverUrl" name="coverUrl" />
+        </label>
+        <label>Resumo
+          <textarea [(ngModel)]="entryForm.summary" name="summary" rows="3"></textarea>
+        </label>
+        <div class="form-row">
+          <label>Data de início
+            <input type="date" [(ngModel)]="entryForm.startDate" name="startDate" />
+          </label>
+          <label>Data de término
+            <input type="date" [(ngModel)]="entryForm.finishDate" name="finishDate" />
+          </label>
+        </div>
+        <label>Sua opinião
+          <textarea [(ngModel)]="entryForm.opinion" name="opinion" rows="4" placeholder="O que você achou?"></textarea>
+        </label>
+        @if (saveError) {
+          <p class="inline-message error-message" role="alert">{{ saveError }}</p>
+        }
+        <div class="form-actions">
+          <button type="button" class="secondary-button" (click)="closeEditor()">Cancelar</button>
+          <button type="submit" [disabled]="saving || !entryForm.title.trim()">
+            {{ saving ? 'Salvando...' : (editingEntryId ? 'Salvar alterações' : 'Adicionar ao tracker') }}
+          </button>
+        </div>
+      </form>
+    </section>
+  }
+
+  <section class="entries-section" aria-labelledby="entries-title">
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow">SUA COLEÇÃO PESSOAL</p>
+        <h2 id="entries-title">{{ activeType === 'BOOK' ? 'Meus livros' : 'Meus filmes' }}</h2>
+      </div>
+      <span class="entry-count">{{ visibleEntries.length }}</span>
+    </div>
+    @if (loadingEntries) {
+      <p class="state-message" role="status">Carregando sua coleção...</p>
+    } @else if (error) {
+      <p class="state-message error-message" role="alert">{{ error }}</p>
+    } @else if (visibleEntries.length) {
+      <div class="entry-grid">
+        @for (entry of visibleEntries; track entry.id) {
+          <article class="entry-card">
+            <button type="button" class="entry-main" (click)="openEntry(entry)">
+              <span class="entry-cover">
+                @if (entry.coverUrl) {
+                  <img [src]="entry.coverUrl" [alt]="(entry.type === 'BOOK' ? 'Capa de ' : 'Pôster de ') + entry.title" />
+                } @else {
+                  <span aria-hidden="true">{{ entry.type === 'BOOK' ? '▤' : '▶' }}</span>
+                }
+              </span>
+              <span class="entry-copy">
+                <strong>{{ entry.title }}</strong>
+                <span>{{ entry.creator || (entry.type === 'BOOK' ? 'Autor não informado' : 'Diretor não informado') }}</span>
+                <small>{{ entry.year || 'Ano não informado' }} · {{ entry.genre || 'Gênero não informado' }}</small>
+                <span class="entry-status" [class.finished]="entry.finishDate">
+                  {{ entry.finishDate ? 'Concluído' : 'Em andamento' }}{{ entry.xpAwarded ? ' · +100 XP' : '' }}
+                </span>
+              </span>
+            </button>
+            <button type="button" class="edit-button" (click)="editEntry(entry)">Editar</button>
+            @if (loadingDetailId === entry.id) { <span class="loading-indicator" role="status">Abrindo...</span> }
+          </article>
+        }
+      </div>
+    } @else {
+      <p class="state-message">Sua coleção ainda está vazia. Busque no catálogo acima para adicionar o primeiro item.</p>
+    }
+    @if (detailsError) {
+      <p class="inline-message error-message" role="alert">{{ detailsError }}</p>
+    }
+  </section>
+
+  @if (detailEntry; as details) {
+    <section class="detail-panel" aria-labelledby="detail-title">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">DETALHES DO ITEM</p>
+          <h2 id="detail-title">{{ details.title }}</h2>
+        </div>
+        <button type="button" class="close-button" aria-label="Fechar detalhes" (click)="closeDetails()">×</button>
+      </div>
+      <div class="detail-content">
+        @if (details.coverUrl) {
+          <img class="detail-cover" [src]="details.coverUrl" [alt]="(details.type === 'BOOK' ? 'Capa de ' : 'Pôster de ') + details.title" />
+        }
+        <div class="detail-copy">
+          <p>{{ details.year || 'Ano não informado' }} · {{ details.creator || (details.type === 'BOOK' ? 'Autor não informado' : 'Diretor não informado') }}</p>
+          <p><strong>Gênero:</strong> {{ details.genre || 'Não informado' }}</p>
+          <p><strong>Resumo:</strong> {{ details.summary || 'Resumo não disponível.' }}</p>
+          <p><strong>Início:</strong> {{ details.startDate || 'Não definido' }} <span aria-hidden="true">·</span> <strong>Término:</strong> {{ details.finishDate || 'Em andamento' }}</p>
+          @if (details.opinion) {
+            <blockquote><strong>Sua opinião</strong><br />{{ details.opinion }}</blockquote>
+          }
+          @if (details.xpAwarded) {
+            <p class="earned-xp">✦ 100 XP recebidos</p>
+          }
+          <button type="button" class="primary-button" (click)="editEntry(details)">Editar registro</button>
+        </div>
+      </div>
+    </section>
+  }
+</main>

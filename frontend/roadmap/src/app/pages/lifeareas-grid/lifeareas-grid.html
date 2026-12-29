@@ -39,6 +39,46 @@
       </div>
     </div>
 
+    @if (isMindArea) {
+      <section class="content-section media-gallery" aria-labelledby="media-gallery-title">
+        <div class="section-heading gallery-heading">
+          <div>
+            <p class="eyebrow">SUAS HISTÓRIAS RECENTES</p>
+            <h2 id="media-gallery-title">Galeria de livros e filmes</h2>
+          </div>
+          <div class="gallery-periods" aria-label="Período da galeria">
+            <button type="button" [class.active]="galleryWindow === 1" [attr.aria-pressed]="galleryWindow === 1" (click)="setGalleryWindow(1)">1 mês</button>
+            <button type="button" [class.active]="galleryWindow === 3" [attr.aria-pressed]="galleryWindow === 3" (click)="setGalleryWindow(3)">3 meses</button>
+            <button type="button" [class.active]="galleryWindow === 6" [attr.aria-pressed]="galleryWindow === 6" (click)="setGalleryWindow(6)">6 meses</button>
+          </div>
+        </div>
+        @if (loadingMindGallery) {
+          <p class="empty-state" role="status">Carregando sua galeria...</p>
+        } @else if (mindGalleryError) {
+          <p class="empty-state gallery-error" role="alert">{{ mindGalleryError }}</p>
+        } @else if (recentMedia.length) {
+          <div class="media-gallery-grid">
+            @for (entry of recentMedia; track entry.id) {
+              <article class="media-gallery-card">
+                @if (entry.coverUrl) {
+                  <img [src]="entry.coverUrl" [alt]="(entry.type === 'BOOK' ? 'Capa de ' : 'Pôster de ') + entry.title" />
+                } @else {
+                  <div class="gallery-placeholder" aria-hidden="true">{{ entry.type === 'BOOK' ? '▤' : '▶' }}</div>
+                }
+                <div>
+                  <h3>{{ entry.title }}</h3>
+                  <p>{{ entry.type === 'BOOK' ? 'Livro' : 'Filme' }} · {{ entry.finishDate }}</p>
+                </div>
+              </article>
+            }
+          </div>
+        } @else {
+          <p class="empty-state">Nenhum livro concluído ou filme assistido neste período. Seus próximos favoritos aparecem aqui.</p>
+        }
+        <a class="gallery-tracker-link" routerLink="/trackers">Abrir rastreador de livros e filmes →</a>
+      </section>
+    }
+
     <section class="content-section" aria-labelledby="goals-title">
       <div class="section-heading">
         <div>

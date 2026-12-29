@@ -6,6 +6,8 @@ import { BossService } from '../../../../core/services/boss.service';
 import { GoalService } from '../../../../core/services/goal.service';
 import { LifeAreaService } from '../../../../core/services/lifearea.service';
 import { QuestService } from '../../../../core/services/quest.service';
+import { MediaTrackerService } from '../../../../core/services/media-tracker.service';
+import { monthsAgoDate } from '../../models/media-tracker';
 import { LifeareasGrid } from './lifeareas-grid';
 
 describe('LifeareasGrid', () => {
@@ -20,6 +22,7 @@ describe('LifeareasGrid', () => {
         { provide: QuestService, useValue: { readAllQuests: () => of([{ id: 'quest-id', lifeAreaId: 'area-id', type: 'DAILY', name: 'Take a walk', completed: false, description: 'Walk outside', date: '2026-12-29' }]) } },
         { provide: GoalService, useValue: { readFromArea: () => of([{ id: 'goal-id', lifeAreaId: 'area-id', completed: false, description: 'Walk regularly', metricValue: 5, metricUnit: 'days', currentValue: 2 }]) } },
         { provide: BossService, useValue: { readFromLifeArea: () => of([{ id: 'boss-id', lifeAreaId: 'area-id', name: 'Procrastination', description: 'Start on time', status: 'ACTIVE', creationDate: '2026-12-29', completedAt: '' }]) } },
+        { provide: MediaTrackerService, useValue: { list: () => of([]) } },
         { provide: MatDialog, useValue: { open: () => ({ afterClosed: () => of(false) }) } },
       ],
     }).compileComponents();
@@ -40,6 +43,25 @@ describe('LifeareasGrid', () => {
     expect(text).toContain('Walk regularly');
     expect(text).toContain('Take a walk');
     expect(text).toContain('Procrastination');
+  });
+
+  it('enables the media gallery for the Mind area', () => {
+    const component = fixture.componentInstance;
+    component.lifeAreaInformation = {
+      id: 'mind-id',
+      playerId: 'player-id',
+      name: 'Mind',
+      icon: '',
+      xp: 0,
+      level: 1,
+      difficulty: 'MEDIUM',
+    };
+
+    expect(component.isMindArea).toBe(true);
+  });
+
+  it('uses calendar months for gallery period cutoffs', () => {
+    expect(monthsAgoDate(1, new Date(2026, 2, 31, 12)).getDate()).toBe(28);
   });
 
   it('calculates progress toward a decreasing target in the right direction', () => {

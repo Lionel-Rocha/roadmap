@@ -7,7 +7,7 @@ import {RouterLink} from '@angular/router';
   imports: [
     MatIcon,
     MatIconButton,
-    RouterLink
+    RouterLink,
   ],
   selector: 'app-header-actions',
   styleUrl: './header-actions.css',
