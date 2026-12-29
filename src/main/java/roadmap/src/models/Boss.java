@@ -2,6 +2,8 @@ package roadmap.src.models;
 
 
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.Id;
 import lombok.Getter;
 import lombok.Setter;
@@ -16,9 +18,12 @@ public class Boss {
     @Id
     private UUID id;
     private UUID lifeAreaId;
+    @Setter
     private String name;
+    @Setter
     private String description;
     @Setter
+    @Enumerated(EnumType.STRING)
     private Status status;
     private Date creationDate;
     @Setter
