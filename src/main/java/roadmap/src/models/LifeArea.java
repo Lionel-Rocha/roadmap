@@ -52,6 +52,7 @@ public class LifeArea {
         private String description;
         private int metricValue;
         private String metricUnit;
+        private Integer initialValue;
         private int currentValue;
         private boolean completed;
 
@@ -63,15 +64,17 @@ public class LifeArea {
             this.description = description;
             this.metricValue = metricValue;
             this.metricUnit = metricUnit;
+            this.initialValue = currentValue;
             this.currentValue = currentValue;
             this.completed = false;
         }
 
         public void updateGoal(int currentValue){
-            if (currentValue == this.metricValue){
-                completeGoal();
+            if (this.initialValue == null) {
+                this.initialValue = this.currentValue;
             }
             this.currentValue = currentValue;
+            this.completed = currentValue == this.metricValue;
         }
 
         public void completeGoal(){

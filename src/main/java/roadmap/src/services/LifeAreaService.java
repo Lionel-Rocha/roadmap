@@ -8,6 +8,8 @@ import roadmap.src.models.LifeArea;
 import roadmap.src.repositories.GoalRepository;
 import roadmap.src.repositories.LifeAreaRepository;
 
+import java.time.LocalTime;
+import java.time.ZoneId;
 import java.util.List;
 import java.util.UUID;
 
@@ -69,6 +71,10 @@ public class LifeAreaService {
     }
 
     public void updateGoal(UUID goalId, int currentValue){
+        LocalTime now = LocalTime.now(ZoneId.of("America/Sao_Paulo"));
+        if (now.isBefore(LocalTime.of(20, 0)) || !now.isBefore(LocalTime.of(21, 0))) {
+            throw new GoalException("Os valores das metas só podem ser atualizados entre 20h e 21h (horário de São Paulo).");
+        }
         LifeArea.Goal goal = goalRepository.findById(goalId).orElseThrow(() -> new GoalException("Objetivo não encontrado."));
         goal.updateGoal(currentValue);
         goalRepository.save(goal);

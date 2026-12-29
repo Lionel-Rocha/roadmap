@@ -14,4 +14,8 @@ export class GoalService {
   readFromArea(area: string): Observable<Goal[]> {
     return this.api.get<Goal[]>(`/goals/area/${area}`);
   }
+
+  updateCurrentValue(goalId: string, currentValue: number): Observable<string> {
+    return this.api.postText('/goals/update', { goalId, currentValue });
+  }
 }

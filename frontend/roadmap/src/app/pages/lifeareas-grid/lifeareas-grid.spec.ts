@@ -76,4 +76,9 @@ describe('LifeareasGrid', () => {
       initialValue: 96,
     })).toBe(100);
   });
+
+  it('only allows goal updates from 20:00 to 21:00 in São Paulo', () => {
+    expect(fixture.componentInstance.isGoalUpdateWindowOpen(new Date('2026-12-29T23:00:00Z'))).toBe(true);
+    expect(fixture.componentInstance.isGoalUpdateWindowOpen(new Date('2026-12-30T00:00:00Z'))).toBe(false);
+  });
 });

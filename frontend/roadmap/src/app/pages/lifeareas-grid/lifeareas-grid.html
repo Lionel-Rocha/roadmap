@@ -69,6 +69,38 @@
                   {{ goalProgress(goal) }}%
                 </progress>
               </div>
+              @if (editingGoalId === goal.id) {
+                <form class="goal-edit-form" (submit)="$event.preventDefault(); saveGoalValue(goal)">
+                  <label>
+                    Novo valor ({{ goal.metricUnit }})
+                    <input
+                      type="number"
+                      step="1"
+                      required
+                      [value]="editedGoalValue ?? ''"
+                      [disabled]="savingGoalValue"
+                      (input)="setEditedGoalValue($event)" />
+                  </label>
+                  @if (goalUpdateError) {
+                    <p class="goal-edit-error" role="alert">{{ goalUpdateError }}</p>
+                  }
+                  <div class="goal-edit-actions">
+                    <button type="button" class="goal-action secondary" (click)="cancelGoalValueEdit()" [disabled]="savingGoalValue">Cancelar</button>
+                    <button type="submit" class="goal-action primary" [disabled]="savingGoalValue || editedGoalValue === null">
+                      {{ savingGoalValue ? 'Salvando...' : 'Salvar valor' }}
+                    </button>
+                  </div>
+                </form>
+              } @else {
+                <button
+                  type="button"
+                  class="goal-update-button"
+                  [disabled]="!canUpdateGoalValues"
+                  [attr.aria-label]="'Atualizar valor da meta: ' + goal.description"
+                  (click)="startGoalValueEdit(goal)">
+                  {{ canUpdateGoalValues ? 'Atualizar valor de hoje' : 'Atualização disponível das 20h às 21h' }}
+                </button>
+              }
             </article>
           }
         </div>

@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, inject, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, inject, OnDestroy, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
 import { forkJoin, throwError } from 'rxjs';
@@ -19,9 +19,10 @@ import { ActivityDetailsData, ActivityDetailsDialog } from './activity-details-d
   styleUrl: './lifeareas-grid.css',
   templateUrl: './lifeareas-grid.html',
 })
-export class LifeareasGrid implements OnInit {
+export class LifeareasGrid implements OnInit, OnDestroy {
   private route = inject(ActivatedRoute);
   private dialog = inject(MatDialog);
+  private goalUpdateWindowTimer: ReturnType<typeof setInterval> | undefined;
 
   area: string | null = '';
   lifeAreaInformation: LifeArea | undefined;
@@ -30,6 +31,11 @@ export class LifeareasGrid implements OnInit {
   bosses: Boss[] = [];
   loading = true;
   error: string | null = null;
+  canUpdateGoalValues = false;
+  editingGoalId: string | null = null;
+  editedGoalValue: number | null = null;
+  savingGoalValue = false;
+  goalUpdateError: string | null = null;
 
   constructor(
     private lifeAreaService: LifeAreaService,
@@ -40,6 +46,12 @@ export class LifeareasGrid implements OnInit {
   ) {}
 
   ngOnInit() {
+    this.refreshGoalUpdateWindow();
+    this.goalUpdateWindowTimer = setInterval(() => {
+      this.refreshGoalUpdateWindow();
+      this.changeDetector.markForCheck();
+    }, 30_000);
+
     this.route.paramMap.pipe(
       tap(() => {
         this.loading = true;
@@ -70,11 +82,17 @@ export class LifeareasGrid implements OnInit {
       },
       error: error => {
         console.error('Failed to load life area details:', error);
-        this.error = 'Could not load this life area. Please try again later.';
+        this.error = 'Não foi possível carregar esta área da vida. Tente novamente mais tarde.';
         this.loading = false;
         this.changeDetector.markForCheck();
       },
     });
+  }
+
+  ngOnDestroy(): void {
+    if (this.goalUpdateWindowTimer) {
+      clearInterval(this.goalUpdateWindowTimer);
+    }
   }
 
   goalProgress(goal: Goal): number {
@@ -119,6 +137,76 @@ export class LifeareasGrid implements OnInit {
       case 'COMPLETED': return 'Derrotado';
       default: return status;
     }
+  }
+
+  isGoalUpdateWindowOpen(at: Date = new Date()): boolean {
+    const timeParts = new Intl.DateTimeFormat('en-GB', {
+      timeZone: 'America/Sao_Paulo',
+      hour: '2-digit',
+      minute: '2-digit',
+      hourCycle: 'h23',
+    }).formatToParts(at);
+    const hour = Number(timeParts.find(part => part.type === 'hour')?.value);
+    return hour >= 20 && hour < 21;
+  }
+
+  startGoalValueEdit(goal: Goal): void {
+    if (!this.isGoalUpdateWindowOpen()) {
+      this.refreshGoalUpdateWindow();
+      return;
+    }
+
+    this.editingGoalId = goal.id;
+    this.editedGoalValue = goal.currentValue;
+    this.goalUpdateError = null;
+  }
+
+  setEditedGoalValue(event: Event): void {
+    const value = (event.target as HTMLInputElement).valueAsNumber;
+    this.editedGoalValue = Number.isFinite(value) ? value : null;
+  }
+
+  cancelGoalValueEdit(): void {
+    this.editingGoalId = null;
+    this.editedGoalValue = null;
+    this.goalUpdateError = null;
+  }
+
+  saveGoalValue(goal: Goal): void {
+    if (this.savingGoalValue || this.editedGoalValue === null) {
+      return;
+    }
+
+    if (!this.isGoalUpdateWindowOpen()) {
+      this.refreshGoalUpdateWindow();
+      this.goalUpdateError = 'A janela de atualização encerrou. Tente novamente entre 20h e 21h.';
+      return;
+    }
+
+    this.savingGoalValue = true;
+    this.goalUpdateError = null;
+    this.goalService.updateCurrentValue(goal.id, this.editedGoalValue).subscribe({
+      next: () => {
+        goal.initialValue ??= goal.currentValue;
+        goal.currentValue = this.editedGoalValue!;
+        goal.completed = goal.currentValue === goal.metricValue;
+        this.savingGoalValue = false;
+        this.cancelGoalValueEdit();
+        this.changeDetector.markForCheck();
+      },
+      error: error => {
+        console.error('Failed to update goal value:', error);
+        this.goalUpdateError = error?.status === 400
+          ? 'A janela de atualização está fechada. Atualize o valor entre 20h e 21h.'
+          : 'Não foi possível atualizar o valor. Tente novamente.';
+        this.savingGoalValue = false;
+        this.changeDetector.markForCheck();
+      },
+    });
+  }
+
+  private refreshGoalUpdateWindow(): void {
+    this.canUpdateGoalValues = this.isGoalUpdateWindowOpen();
   }
 
   openActivity(data: ActivityDetailsData): void {

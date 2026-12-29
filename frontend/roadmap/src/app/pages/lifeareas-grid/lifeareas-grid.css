@@ -204,6 +204,86 @@
   margin-top: 20px;
 }
 
+.goal-update-button,
+.goal-action {
+  padding: 9px 12px;
+  border: 1px solid #8b5cf655;
+  border-radius: 10px;
+  background: #261b3b;
+  color: #ddd6fe;
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.goal-update-button {
+  margin-top: 16px;
+  cursor: pointer;
+}
+
+.goal-update-button:disabled,
+.goal-action:disabled {
+  border-color: #ffffff18;
+  background: #ffffff08;
+  color: #a99fb8;
+  cursor: not-allowed;
+}
+
+.goal-edit-form {
+  display: grid;
+  gap: 12px;
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid #ffffff18;
+  color: #c4bdcf;
+  font-size: 0.85rem;
+}
+
+.goal-edit-form label {
+  display: grid;
+  gap: 7px;
+}
+
+.goal-edit-form input {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid #8b5cf655;
+  border-radius: 10px;
+  background: #0c0a11;
+  color: #f5f0ff;
+  font: inherit;
+}
+
+.goal-edit-form input:focus-visible {
+  outline: 2px solid #a78bfa;
+  outline-offset: 2px;
+}
+
+.goal-edit-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.goal-action {
+  cursor: pointer;
+}
+
+.goal-action.secondary {
+  border-color: #ffffff24;
+  background: #ffffff0a;
+}
+
+.goal-action.primary {
+  border-color: #8b5cf6;
+  background: #6d28d9;
+}
+
+.goal-edit-error {
+  margin: 0;
+  color: #fda4af;
+}
+
 .progress-label {
   display: flex;
   justify-content: space-between;

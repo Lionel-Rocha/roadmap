@@ -7,6 +7,7 @@ import org.springframework.web.bind.annotation.*;
 import roadmap.src.dto.GoalCreationRequest;
 import roadmap.src.dto.GoalInformationUpdateRequest;
 import roadmap.src.dto.GoalUpdateRequest;
+import roadmap.src.exceptions.GoalException;
 import roadmap.src.models.LifeArea;
 import roadmap.src.repositories.GoalRepository;
 import roadmap.src.repositories.LifeAreaRepository;
@@ -65,6 +66,8 @@ public class GoalController {
         try{
             lifeAreaService.updateGoal(request.goalId(), request.currentValue());
             return new ResponseEntity<>("Atualização feita no objetivo " + request.goalId(), HttpStatus.OK);
+        } catch (GoalException e) {
+            return new ResponseEntity<>(e.getMessage(), HttpStatus.BAD_REQUEST);
         } catch (Exception e){
             String msg = """
             Houve um erro na leitura do objetivo.
