@@ -1,18 +1,147 @@
-<div class="lifearea-details">
-  <p>{{this.lifeAreaInformation?.name}}</p>
-  <p>{{this.lifeAreaInformation?.level}}</p>
-  <p>{{this.lifeAreaInformation?.xp}}</p>
+<main class="lifearea-details">
+  @if (loading) {
+    <div class="state-card" role="status">Loading life area...</div>
+  } @else if (error) {
+    <div class="state-card error" role="alert">{{ error }}</div>
+  } @else if (lifeAreaInformation; as area) {
+    <header class="area-header">
+      <div class="area-icon">
+        @if (area.icon) {
+          <img [src]="area.icon" alt="" />
+        } @else {
+          <span aria-hidden="true">✦</span>
+        }
+      </div>
+      <div class="area-heading">
+        <p class="eyebrow">LIFE AREA</p>
+        <h1>{{ area.name }}</h1>
+        <p class="area-meta">{{ area.difficulty }} difficulty</p>
+      </div>
+      <div class="level-card">
+        <span class="level-label">LEVEL</span>
+        <strong>{{ area.level }}</strong>
+        <span>{{ area.xp }} XP</span>
+      </div>
+    </header>
 
-  <h2>Quests</h2>
+    <div class="overview-grid" aria-label="Life area overview">
+      <div class="overview-card">
+        <span class="overview-value">{{ goals.length }}</span>
+        <span class="overview-label">Goals</span>
+      </div>
+      <div class="overview-card">
+        <span class="overview-value">{{ quests.length }}</span>
+        <span class="overview-label">Quests</span>
+      </div>
+      <div class="overview-card">
+        <span class="overview-value">{{ bosses.length }}</span>
+        <span class="overview-label">Bosses</span>
+      </div>
+    </div>
 
-  @for (quest of this.quests; track quest.id){
-    <p>{{quest.name}}</p>
+    <section class="content-section" aria-labelledby="goals-title">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">YOUR DIRECTION</p>
+          <h2 id="goals-title">Goals</h2>
+        </div>
+        <span class="section-count">{{ goals.length }}</span>
+      </div>
+      @if (goals.length) {
+        <div class="item-grid">
+          @for (goal of goals; track goal.id) {
+            <article class="item-card goal-card">
+              <div class="item-heading">
+                <h3>{{ goal.description }}</h3>
+                <span class="status-badge" [class.complete]="goal.completed">
+                  {{ goal.completed ? 'Completed' : 'In progress' }}
+                </span>
+              </div>
+              <div class="goal-progress">
+                <div class="progress-label">
+                  <span>Progress</span>
+                  <span>{{ goal.currentValue }} / {{ goal.metricValue }} {{ goal.metricUnit }}</span>
+                </div>
+                <progress [value]="goal.currentValue" [max]="goal.metricValue || 1">
+                  {{ goal.currentValue }} / {{ goal.metricValue }}
+                </progress>
+              </div>
+            </article>
+          }
+        </div>
+      } @else {
+        <p class="empty-state">No goals in this life area yet.</p>
+      }
+    </section>
+
+    <section class="content-section" aria-labelledby="quests-title">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">SMALL STEPS, REAL PROGRESS</p>
+          <h2 id="quests-title">Quests <span class="subtitle">(tasks)</span></h2>
+        </div>
+        <span class="section-count">{{ quests.length }}</span>
+      </div>
+      @if (quests.length) {
+        <div class="item-grid">
+          @for (quest of quests; track quest.id) {
+            <article class="item-card quest-card" [class.is-complete]="quest.completed">
+              <div class="quest-marker" aria-hidden="true">{{ quest.completed ? '✓' : '✦' }}</div>
+              <div class="quest-content">
+                <div class="item-heading">
+                  <h3>{{ quest.name }}</h3>
+                  <span class="status-badge" [class.complete]="quest.completed">
+                    {{ quest.completed ? 'Completed' : 'Active' }}
+                  </span>
+                </div>
+                @if (quest.description) {
+                  <p class="item-description">{{ quest.description }}</p>
+                }
+                <div class="item-meta">
+                  <span>{{ quest.type }}</span>
+                  @if (quest.date) {
+                    <span>{{ quest.date }}</span>
+                  }
+                </div>
+              </div>
+            </article>
+          }
+        </div>
+      } @else {
+        <p class="empty-state">No quests (tasks) in this life area yet.</p>
+      }
+    </section>
+
+    <section class="content-section" aria-labelledby="bosses-title">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">CHALLENGES TO OVERCOME</p>
+          <h2 id="bosses-title">Bosses</h2>
+        </div>
+        <span class="section-count">{{ bosses.length }}</span>
+      </div>
+      @if (bosses.length) {
+        <div class="item-grid">
+          @for (boss of bosses; track boss.id) {
+            <article class="item-card boss-card" [class.is-defeated]="boss.status === 'COMPLETED'">
+              <div class="boss-mark" aria-hidden="true">{{ boss.status === 'COMPLETED' ? '✓' : '⚔' }}</div>
+              <div class="boss-content">
+                <div class="item-heading">
+                  <h3>{{ boss.name }}</h3>
+                  <span class="status-badge" [class.complete]="boss.status === 'COMPLETED'">
+                    {{ boss.status === 'COMPLETED' ? 'Defeated' : boss.status }}
+                  </span>
+                </div>
+                @if (boss.description) {
+                  <p class="item-description">{{ boss.description }}</p>
+                }
+              </div>
+            </article>
+          }
+        </div>
+      } @else {
+        <p class="empty-state">No bosses in this life area yet.</p>
+      }
+    </section>
   }
-
-  <h2>Objetivos</h2>
-
-  @for (goal of this.goals; track goal.id){
-    <p>{{goal.description}}</p>
-  }
-
-</div>
+</main>

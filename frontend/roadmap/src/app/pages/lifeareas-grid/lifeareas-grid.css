@@ -1,14 +1,398 @@
 .lifearea-details {
   width: 100%;
-  max-width: 900px;
+  max-width: 1080px;
   margin: 0 auto;
-  box-sizing: border-box;
-  padding: 24px;
-  overflow-wrap: anywhere;
+  padding: 36px 24px 56px;
+  color: #f5f0ff;
+}
+
+.area-header {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 28px;
+  border: 1px solid #6d28d966;
+  border-radius: 24px;
+  background: radial-gradient(ellipse at 10% 0%, #7c3aed33, transparent 55%), linear-gradient(135deg, #171124, #0d0b13);
+  box-shadow: 0 18px 48px #0005;
+}
+
+.area-icon {
+  display: grid;
+  flex: 0 0 76px;
+  width: 76px;
+  height: 76px;
+  place-items: center;
+  overflow: hidden;
+  border: 1px solid #a78bfa55;
+  border-radius: 20px;
+  background: #261b3b;
+  color: #c4b5fd;
+  font-size: 2rem;
+  font-weight: 700;
+}
+
+.area-icon img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.area-heading {
+  min-width: 0;
+  flex: 1;
+}
+
+.eyebrow {
+  margin: 0 0 6px;
+  color: #a78bfa;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+}
+
+.area-heading h1 {
+  margin: 0;
+  font-size: clamp(1.8rem, 5vw, 2.8rem);
+  line-height: 1.1;
+}
+
+.area-meta,
+.level-label,
+.level-card > span:last-child {
+  color: #b6acc8;
+}
+
+.area-meta {
+  margin: 10px 0 0;
+}
+
+.level-card {
+  display: flex;
+  min-width: 104px;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 13px 18px;
+  border: 1px solid #a78bfa44;
+  border-radius: 16px;
+  background: #09070e80;
+}
+
+.level-label,
+.level-card > span:last-child {
+  font-size: 0.75rem;
+}
+
+.level-card strong {
+  color: #ddd6fe;
+  font-size: 1.8rem;
+  line-height: 1.1;
+}
+
+.overview-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin: 18px 0 38px;
+}
+
+.overview-card {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 16px 20px;
+  border: 1px solid #ffffff12;
+  border-radius: 16px;
+  background: #14111c;
+}
+
+.overview-value {
+  color: #c4b5fd;
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.overview-label,
+.subtitle {
+  color: #c4bdcf;
+}
+
+.content-section {
+  margin-top: 36px;
+}
+
+.section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.section-heading h2 {
+  margin: 0;
+  font-size: 1.65rem;
+}
+
+.subtitle {
+  font-size: 1rem;
+  font-weight: 400;
+}
+
+.section-count {
+  display: grid;
+  min-width: 36px;
+  height: 36px;
+  place-items: center;
+  border: 1px solid #8b5cf644;
+  border-radius: 12px;
+  background: #211830;
+  color: #c4b5fd;
+  font-weight: 700;
+}
+
+.item-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: 14px;
+}
+
+.item-card {
+  min-width: 0;
+  padding: 20px;
+  border: 1px solid #ffffff14;
+  border-radius: 18px;
+  background: linear-gradient(145deg, #17141e, #100e15);
+}
+
+.goal-card {
+  border-color: #34d39930;
+}
+
+.item-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.item-heading h3 {
+  margin: 0;
+  font-size: 1.05rem;
+  line-height: 1.45;
+}
+
+.status-badge {
+  flex: 0 0 auto;
+  padding: 5px 9px;
+  border: 1px solid #fbbf2438;
+  border-radius: 999px;
+  background: #fbbf2410;
+  color: #fcd34d;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: capitalize;
+}
+
+.status-badge.complete {
+  border-color: #34d39938;
+  background: #34d39912;
+  color: #6ee7b7;
+}
+
+.goal-progress {
+  margin-top: 20px;
+}
+
+.progress-label {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+  color: #bdb4ca;
+  font-size: 0.8rem;
+}
+
+.progress-label span:last-child {
+  text-align: right;
+}
+
+progress {
+  width: 100%;
+  height: 9px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 99px;
+  background: #302b38;
+  accent-color: #34d399;
+}
+
+progress::-webkit-progress-bar {
+  border-radius: 99px;
+  background: #302b38;
+}
+
+progress::-webkit-progress-value {
+  border-radius: 99px;
+  background: linear-gradient(90deg, #10b981, #6ee7b7);
+}
+
+progress::-moz-progress-bar {
+  border-radius: 99px;
+  background: linear-gradient(90deg, #10b981, #6ee7b7);
+}
+
+.quest-card,
+.boss-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.quest-marker,
+.boss-mark {
+  display: grid;
+  flex: 0 0 38px;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  border: 1px solid #8b5cf644;
+  border-radius: 12px;
+  background: #261b3b;
+  color: #c4b5fd;
+  font-size: 1.1rem;
+}
+
+.quest-card.is-complete .quest-marker,
+.boss-card.is-defeated .boss-mark {
+  border-color: #34d39944;
+  background: #123226;
+  color: #6ee7b7;
+}
+
+.quest-content,
+.boss-content {
+  min-width: 0;
+  flex: 1;
+}
+
+.item-description {
+  margin: 10px 0 0;
+  color: #c1b9ce;
+  font-size: 0.9rem;
+  line-height: 1.55;
+}
+
+.item-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  margin-top: 14px;
+  color: #a99fb8;
+  font-size: 0.75rem;
+}
+
+.item-meta span:first-child {
+  color: #c4b5fd;
+}
+
+.boss-card {
+  border-color: #fb718530;
+}
+
+.boss-mark {
+  border-color: #fb718540;
+  background: #351722;
+  color: #fda4af;
+}
+
+.empty-state,
+.state-card {
+  padding: 22px;
+  border: 1px dashed #ffffff2b;
+  border-radius: 16px;
+  background: #14111c;
+  color: #bdb4ca;
+}
+
+.state-card {
+  border-style: solid;
+  text-align: center;
+}
+
+.state-card.error {
+  border-color: #fb718555;
+  color: #fda4af;
 }
 
 @media (max-width: 520px) {
   .lifearea-details {
-    padding: 16px 12px;
+    padding: 20px 12px 40px;
+  }
+
+  .area-header {
+    flex-wrap: wrap;
+    gap: 14px;
+    padding: 20px;
+  }
+
+  .area-icon {
+    flex-basis: 60px;
+    width: 60px;
+    height: 60px;
+    border-radius: 16px;
+  }
+
+  .area-heading {
+    flex-basis: calc(100% - 80px);
+  }
+
+  .level-card {
+    min-width: 0;
+    flex-direction: row;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+  }
+
+  .level-card strong {
+    font-size: 1.25rem;
+  }
+
+  .overview-grid {
+    gap: 8px;
+    margin-bottom: 30px;
+  }
+
+  .overview-card {
+    flex-direction: column;
+    gap: 2px;
+    padding: 12px;
+  }
+
+  .overview-value {
+    font-size: 1.3rem;
+  }
+
+  .content-section {
+    margin-top: 28px;
+  }
+
+  .item-card {
+    padding: 16px;
+  }
+
+  .item-heading {
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .progress-label {
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .progress-label span:last-child {
+    text-align: left;
   }
 }

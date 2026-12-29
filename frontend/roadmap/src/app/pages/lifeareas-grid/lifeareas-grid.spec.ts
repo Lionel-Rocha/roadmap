@@ -1,21 +1,42 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ActivatedRoute, convertToParamMap } from '@angular/router';
+import { of } from 'rxjs';
+import { BossService } from '../../../../core/services/boss.service';
+import { GoalService } from '../../../../core/services/goal.service';
+import { LifeAreaService } from '../../../../core/services/lifearea.service';
+import { QuestService } from '../../../../core/services/quest.service';
 import { LifeareasGrid } from './lifeareas-grid';
 
 describe('LifeareasGrid', () => {
-  let component: LifeareasGrid;
   let fixture: ComponentFixture<LifeareasGrid>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [LifeareasGrid],
+      providers: [
+        { provide: ActivatedRoute, useValue: { paramMap: of(convertToParamMap({ category: 'area-id' })) } },
+        { provide: LifeAreaService, useValue: { get: () => of({ id: 'area-id', playerId: 'player-id', name: 'Wellbeing', icon: '', xp: 120, level: 2, difficulty: 'MEDIUM' }) } },
+        { provide: QuestService, useValue: { readAllQuests: () => of([{ id: 'quest-id', lifeAreaId: 'area-id', type: 'DAILY', name: 'Take a walk', completed: false, description: 'Walk outside', date: '2026-12-29' }]) } },
+        { provide: GoalService, useValue: { readFromArea: () => of([{ id: 'goal-id', lifeAreaId: 'area-id', completed: false, description: 'Walk regularly', metricValue: 5, metricUnit: 'days', currentValue: 2 }]) } },
+        { provide: BossService, useValue: { readFromLifeArea: () => of([{ id: 'boss-id', lifeAreaId: 'area-id', name: 'Procrastination', description: 'Start on time', status: 'ACTIVE', creationDate: '2026-12-29', completedAt: '' }]) } },
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(LifeareasGrid);
-    component = fixture.componentInstance;
+    fixture.detectChanges();
     await fixture.whenStable();
   });
 
   it('should create', () => {
-    expect(component).toBeTruthy();
+    expect(fixture.componentInstance).toBeTruthy();
+  });
+
+  it('shows the life area, goals, quests, and bosses', () => {
+    const text = fixture.nativeElement.textContent;
+
+    expect(text).toContain('Wellbeing');
+    expect(text).toContain('Walk regularly');
+    expect(text).toContain('Take a walk');
+    expect(text).toContain('Procrastination');
   });
 });

@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { ApiService } from './api.service';
-import { BossCreationRequest } from '../../src/app/models/boss';
+import { Boss, BossCreationRequest } from '../../src/app/models/boss';
 
 @Injectable({ providedIn: 'root' })
 export class BossService {
@@ -9,5 +9,9 @@ export class BossService {
 
     create(request: BossCreationRequest): Observable<string> {
         return this.api.post<string>('/boss/create', request);
+    }
+
+    readFromLifeArea(lifeAreaId: string): Observable<Boss[]> {
+        return this.api.get<Boss[]>(`/boss/lifearea/${lifeAreaId}`);
     }
 }
