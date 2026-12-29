@@ -41,6 +41,12 @@ export class ApiService {
     );
   }
 
+  patchText(path: string, body: any): Observable<string> {
+    return this.http.patch(`${this.baseUrl}${path}`, body, { responseType: 'text' }).pipe(
+      catchError(this.handleError)
+    );
+  }
+
   delete<T>(path: string): Observable<T> {
     return this.http.delete<T>(`${this.baseUrl}${path}`).pipe(
       catchError(this.handleError)

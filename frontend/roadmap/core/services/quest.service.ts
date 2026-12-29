@@ -18,4 +18,8 @@ export class QuestService {
     return this.api.get<Quest[]>(`/quest/lifearea/${area}`);
   }
 
+  markAsCompleted(questId: string): Observable<string> {
+    return this.api.patchText(`/quest/${questId}/complete`, {});
+  }
+
 }
