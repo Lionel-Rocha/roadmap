@@ -37,6 +37,7 @@ export class LifeareasAll implements OnInit {
       },
       error: (error) => {
         console.error('Erro ao carregar life areas:', error);
+        this.error = 'Não foi possível carregar as áreas da vida.';
         this.changeDetector.markForCheck();
       }
     });

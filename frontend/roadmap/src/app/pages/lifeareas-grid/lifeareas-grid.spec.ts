@@ -51,6 +51,29 @@ describe('LifeareasGrid', () => {
       currentValue: 96,
       metricValue: 70,
       metricUnit: 'kg',
-    })).toBeCloseTo((70 / 96) * 100);
+      initialValue: 96,
+    })).toBe(0);
+
+    expect(fixture.componentInstance.goalProgress({
+      id: 'weight-goal',
+      lifeAreaId: 'area-id',
+      completed: false,
+      description: 'Reach target weight',
+      currentValue: 83,
+      metricValue: 70,
+      metricUnit: 'kg',
+      initialValue: 96,
+    })).toBe(50);
+
+    expect(fixture.componentInstance.goalProgress({
+      id: 'weight-goal',
+      lifeAreaId: 'area-id',
+      completed: false,
+      description: 'Reach target weight',
+      currentValue: 70,
+      metricValue: 70,
+      metricUnit: 'kg',
+      initialValue: 96,
+    })).toBe(100);
   });
 });

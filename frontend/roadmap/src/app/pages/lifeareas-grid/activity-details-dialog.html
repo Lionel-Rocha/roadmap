@@ -1,13 +1,13 @@
 <h2 mat-dialog-title>
-  {{ data.type === 'quest' ? (completed ? 'Task completed' : 'Complete task?') : title }}
+  {{ data.type === 'quest' ? (completed ? 'Tarefa concluída' : 'Concluir tarefa?') : title }}
 </h2>
 
 <mat-dialog-content>
   @if (data.type === 'quest') {
     @if (completed) {
-      <p><strong>{{ title }}</strong> is already marked as completed.</p>
+      <p><strong>{{ title }}</strong> já está marcada como concluída.</p>
     } @else {
-      <p>Mark <strong>{{ title }}</strong> as completed?</p>
+      <p>Deseja marcar <strong>{{ title }}</strong> como concluída?</p>
     }
   } @else {
     @if (data.boss.description) {
@@ -15,18 +15,18 @@
     }
     <dl class="boss-details">
       <dt>Status</dt>
-      <dd>{{ completed ? 'Defeated' : data.boss.status }}</dd>
+      <dd>{{ statusLabel }}</dd>
       @if (data.boss.creationDate) {
-        <dt>Created</dt>
+        <dt>Criado em</dt>
         <dd>{{ data.boss.creationDate }}</dd>
       }
       @if (data.boss.completedAt) {
-        <dt>Defeated</dt>
+        <dt>Derrotado em</dt>
         <dd>{{ data.boss.completedAt }}</dd>
       }
     </dl>
     @if (!completed) {
-      <p>Would you like to mark this boss as defeated?</p>
+      <p>Deseja marcar este chefe como derrotado?</p>
     }
   }
 
@@ -37,11 +37,11 @@
 
 <mat-dialog-actions align="end">
   <button type="button" class="dialog-button secondary" mat-dialog-close [disabled]="completing">
-    {{ completed ? 'Close' : 'Cancel' }}
+    {{ completed ? 'Fechar' : 'Cancelar' }}
   </button>
   @if (!completed) {
     <button type="button" class="dialog-button primary" (click)="complete()" [disabled]="completing">
-      {{ completing ? 'Saving...' : (data.type === 'quest' ? 'Mark completed' : 'Defeat boss') }}
+      {{ completing ? 'Salvando...' : (data.type === 'quest' ? 'Marcar como concluída' : 'Derrotar chefe') }}
     </button>
   }
 </mat-dialog-actions>

@@ -1,6 +1,6 @@
 <main class="lifearea-details">
   @if (loading) {
-    <div class="state-card" role="status">Loading life area...</div>
+    <div class="state-card" role="status">Carregando área da vida...</div>
   } @else if (error) {
     <div class="state-card error" role="alert">{{ error }}</div>
   } @else if (lifeAreaInformation; as area) {
@@ -13,37 +13,37 @@
         }
       </div>
       <div class="area-heading">
-        <p class="eyebrow">LIFE AREA</p>
+        <p class="eyebrow">ÁREA DA VIDA</p>
         <h1>{{ area.name }}</h1>
-        <p class="area-meta">{{ area.difficulty }} difficulty</p>
+        <p class="area-meta">Dificuldade {{ difficultyLabel(area.difficulty) }}</p>
       </div>
       <div class="level-card">
-        <span class="level-label">LEVEL</span>
+        <span class="level-label">NÍVEL</span>
         <strong>{{ area.level }}</strong>
         <span>{{ area.xp }} XP</span>
       </div>
     </header>
 
-    <div class="overview-grid" aria-label="Life area overview">
+    <div class="overview-grid" aria-label="Resumo da área da vida">
       <div class="overview-card">
         <span class="overview-value">{{ goals.length }}</span>
-        <span class="overview-label">Goals</span>
+        <span class="overview-label">Metas</span>
       </div>
       <div class="overview-card">
         <span class="overview-value">{{ quests.length }}</span>
-        <span class="overview-label">Quests</span>
+        <span class="overview-label">Tarefas</span>
       </div>
       <div class="overview-card">
         <span class="overview-value">{{ bosses.length }}</span>
-        <span class="overview-label">Bosses</span>
+        <span class="overview-label">Chefes</span>
       </div>
     </div>
 
     <section class="content-section" aria-labelledby="goals-title">
       <div class="section-heading">
         <div>
-          <p class="eyebrow">YOUR DIRECTION</p>
-          <h2 id="goals-title">Goals</h2>
+          <p class="eyebrow">SEUS OBJETIVOS</p>
+          <h2 id="goals-title">Metas</h2>
         </div>
         <span class="section-count">{{ goals.length }}</span>
       </div>
@@ -54,15 +54,18 @@
               <div class="item-heading">
                 <h3>{{ goal.description }}</h3>
                 <span class="status-badge" [class.complete]="goal.completed">
-                  {{ goal.completed ? 'Completed' : 'In progress' }}
+                  {{ goal.completed ? 'Concluída' : 'Em andamento' }}
                 </span>
               </div>
               <div class="goal-progress">
                 <div class="progress-label">
-                  <span>Progress</span>
+                  <span>{{ goal.metricValue < (goal.initialValue ?? goal.currentValue) ? 'Progresso em direção a uma meta menor' : 'Progresso em direção a uma meta maior' }}</span>
                   <span>{{ goal.currentValue }} {{ goal.metricUnit }} → {{ goal.metricValue }} {{ goal.metricUnit }}</span>
                 </div>
-                <progress [value]="goalProgress(goal)" max="100">
+                <progress
+                  [value]="goalProgress(goal)"
+                  max="100"
+                  [attr.aria-label]="goal.metricValue < (goal.initialValue ?? goal.currentValue) ? 'Progresso em direção a uma meta menor' : 'Progresso em direção a uma meta maior'">
                   {{ goalProgress(goal) }}%
                 </progress>
               </div>
@@ -70,15 +73,15 @@
           }
         </div>
       } @else {
-        <p class="empty-state">No goals in this life area yet.</p>
+        <p class="empty-state">Ainda não há metas nesta área da vida.</p>
       }
     </section>
 
     <section class="content-section" aria-labelledby="quests-title">
       <div class="section-heading">
         <div>
-          <p class="eyebrow">SMALL STEPS, REAL PROGRESS</p>
-          <h2 id="quests-title">Quests <span class="subtitle">(tasks)</span></h2>
+          <p class="eyebrow">PEQUENOS PASSOS, GRANDES AVANÇOS</p>
+          <h2 id="quests-title">Tarefas</h2>
         </div>
         <span class="section-count">{{ quests.length }}</span>
       </div>
@@ -99,14 +102,14 @@
                 <div class="item-heading">
                   <h3>{{ quest.name }}</h3>
                   <span class="status-badge" [class.complete]="quest.completed">
-                    {{ quest.completed ? 'Completed' : 'Active' }}
+                    {{ quest.completed ? 'Concluída' : 'Ativa' }}
                   </span>
                 </div>
                 @if (quest.description) {
                   <p class="item-description">{{ quest.description }}</p>
                 }
                 <div class="item-meta">
-                  <span>{{ quest.type }}</span>
+                  <span>{{ questTypeLabel(quest.type) }}</span>
                   @if (quest.date) {
                     <span>{{ quest.date }}</span>
                   }
@@ -116,15 +119,15 @@
           }
         </div>
       } @else {
-        <p class="empty-state">No quests (tasks) in this life area yet.</p>
+        <p class="empty-state">Ainda não há tarefas nesta área da vida.</p>
       }
     </section>
 
     <section class="content-section" aria-labelledby="bosses-title">
       <div class="section-heading">
         <div>
-          <p class="eyebrow">CHALLENGES TO OVERCOME</p>
-          <h2 id="bosses-title">Bosses</h2>
+          <p class="eyebrow">DESAFIOS A SUPERAR</p>
+          <h2 id="bosses-title">Chefes</h2>
         </div>
         <span class="section-count">{{ bosses.length }}</span>
       </div>
@@ -145,7 +148,7 @@
                 <div class="item-heading">
                   <h3>{{ boss.name }}</h3>
                   <span class="status-badge" [class.complete]="boss.status === 'COMPLETED'">
-                    {{ boss.status === 'COMPLETED' ? 'Defeated' : boss.status }}
+                    {{ bossStatusLabel(boss.status) }}
                   </span>
                 </div>
                 @if (boss.description) {
@@ -156,7 +159,7 @@
           }
         </div>
       } @else {
-        <p class="empty-state">No bosses in this life area yet.</p>
+        <p class="empty-state">Ainda não há chefes nesta área da vida.</p>
       }
     </section>
   }

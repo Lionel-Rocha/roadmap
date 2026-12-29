@@ -80,16 +80,45 @@ export class LifeareasGrid implements OnInit {
   goalProgress(goal: Goal): number {
     const current = goal.currentValue;
     const target = goal.metricValue;
+    const initial = goal.initialValue ?? current;
 
-    if (current === target) {
+    if (initial === target || current === target) {
       return 100;
     }
 
-    const progress = current > target
-      ? (target / current) * 100
-      : (current / target) * 100;
+    const progress = target < initial
+      ? ((initial - current) / (initial - target)) * 100
+      : ((current - initial) / (target - initial)) * 100;
 
     return Math.max(0, Math.min(100, progress));
+  }
+
+  difficultyLabel(difficulty: LifeArea['difficulty']): string {
+    switch (difficulty) {
+      case 'EASY': return 'Fácil';
+      case 'MEDIUM': return 'Média';
+      case 'HARD': return 'Difícil';
+    }
+  }
+
+  questTypeLabel(type: string): string {
+    switch (type) {
+      case 'DAILY': return 'Diária';
+      case 'WEEKLY': return 'Semanal';
+      case 'MONTHLY':
+      case 'MONTHY': return 'Mensal';
+      case 'ONCE': return 'Única';
+      default: return type;
+    }
+  }
+
+  bossStatusLabel(status: string): string {
+    switch (status) {
+      case 'ACTIVE':
+      case 'PENDING': return 'Ativo';
+      case 'COMPLETED': return 'Derrotado';
+      default: return status;
+    }
   }
 
   openActivity(data: ActivityDetailsData): void {

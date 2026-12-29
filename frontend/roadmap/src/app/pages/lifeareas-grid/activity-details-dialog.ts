@@ -43,6 +43,13 @@ export class ActivityDetailsDialog {
       : this.data.boss.status === 'COMPLETED';
   }
 
+  get statusLabel(): string {
+    if (this.completed) {
+      return this.data.type === 'quest' ? 'Concluída' : 'Derrotado';
+    }
+    return this.data.type === 'quest' ? 'Ativa' : 'Ativo';
+  }
+
   complete(): void {
     if (this.completed || this.completing) {
       return;
@@ -58,7 +65,7 @@ export class ActivityDetailsDialog {
       next: () => this.dialogRef.close(true),
       error: error => {
         console.error(`Failed to complete ${this.data.type}:`, error);
-        this.error = 'Could not mark this as completed. Please try again.';
+        this.error = 'Não foi possível concluir. Tente novamente.';
         this.completing = false;
       },
     });

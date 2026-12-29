@@ -1,4 +1,7 @@
 <div class="lifeareas-grid">
+  @if (error) {
+    <p role="alert">{{ error }}</p>
+  }
   @for (area of lifeAreas; track area.id) {
     <div routerLink="/lifeareas/{{area.id}}">
       <div class="card
@@ -23,5 +26,4 @@
 
   }
 </div>
-
 

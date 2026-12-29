@@ -31,6 +31,17 @@ export class TaskDetailsDialog {
     public dialogRef: MatDialogRef<TaskDetailsDialog>,
     @Inject(MAT_DIALOG_DATA) public data: TaskDetailsData,
   ) {}
+
+  get questTypeLabel(): string {
+    switch (this.data.quest.type) {
+      case 'DAILY': return 'Diária';
+      case 'WEEKLY': return 'Semanal';
+      case 'MONTHLY':
+      case 'MONTHY': return 'Mensal';
+      case 'ONCE': return 'Única';
+      default: return this.data.quest.type;
+    }
+  }
 }
 
 export class TaskDetails {

@@ -5,6 +5,7 @@ export interface Goal {
   description: string;
   metricValue: number;
   metricUnit: string;
+  initialValue?: number;
   currentValue: number;
 }
 
