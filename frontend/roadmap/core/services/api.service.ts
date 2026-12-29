@@ -29,6 +29,12 @@ export class ApiService {
     );
   }
 
+  postText(path: string, body: any): Observable<string> {
+    return this.http.post(`${this.baseUrl}${path}`, body, { responseType: 'text' }).pipe(
+      catchError(this.handleError)
+    );
+  }
+
   put<T>(path: string, body: any): Observable<T> {
     return this.http.put<T>(`${this.baseUrl}${path}`, body).pipe(
       catchError(this.handleError)

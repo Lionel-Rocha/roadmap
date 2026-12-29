@@ -1,4 +1,5 @@
 import {Component, inject, OnInit} from '@angular/core';
+import {ChangeDetectorRef} from '@angular/core';
 import {
   MatCell, MatCellDef,
   MatColumnDef,
@@ -38,7 +39,11 @@ export class Tasks implements OnInit {
   dataSource = new MatTableDataSource<Quest>();
   lifeAreaNames = new Map<string, string>();
 
-  constructor(private questService: QuestService, private lifeAreaService: LifeAreaService) { }
+  constructor(
+    private questService: QuestService,
+    private lifeAreaService: LifeAreaService,
+    private changeDetector: ChangeDetectorRef
+  ) { }
 
     ngOnInit() {
       const now = formatDate(new Date(), 'yyyy-MM-dd', 'pt-BR');
@@ -48,6 +53,7 @@ export class Tasks implements OnInit {
       }).subscribe(({ quests, lifeAreas }) => {
         lifeAreas.forEach(la => this.lifeAreaNames.set(la.id, la.name));
         this.dataSource.data = quests;
+        this.changeDetector.markForCheck();
         console.log(this.dataSource.data);
       });
   }
@@ -62,6 +68,7 @@ export class Tasks implements OnInit {
 
     this.dialog.open(TaskDetailsDialog, {
       width: '480px',
+      maxWidth: 'calc(100vw - 24px)',
       data,
       autoFocus: false,
     });

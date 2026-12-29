@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { ChangeDetectorRef, Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { GoalService } from '../../../../core/services/goal.service';
@@ -47,12 +47,19 @@ export class Creation {
     private lifeAreaService: LifeAreaService,
     private goalService: GoalService,
     private questService: QuestService,
+    private changeDetector: ChangeDetectorRef,
   ) {}
 
   ngOnInit(): void {
     this.lifeAreaService.list('46f90037-0ccb-4d47-b968-bc31d67f4b83').subscribe({
-      next: (areas) => (this.lifeAreas = areas),
-      error: () => (this.error = 'Erro ao carregar áreas.'),
+      next: (areas) => {
+        this.lifeAreas = areas;
+        this.changeDetector.markForCheck();
+      },
+      error: () => {
+        this.error = 'Erro ao carregar áreas.';
+        this.changeDetector.markForCheck();
+      },
     });
   }
 
@@ -79,11 +86,13 @@ export class Creation {
         this.submitting = false;
         this.success = 'Criado com sucesso!';
         this.reset();   // limpa os campos
+        this.changeDetector.markForCheck();
       },
       error: (err: any) => {
         this.submitting = false;
         this.error = err?.error?.message ?? 'Erro ao criar.';
         // NÃO limpa os campos no erro (o usuário pode corrigir e reenviar)
+        this.changeDetector.markForCheck();
       },
     });
   }

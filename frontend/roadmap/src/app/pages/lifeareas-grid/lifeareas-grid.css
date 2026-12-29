@@ -1,0 +1,14 @@
+.lifearea-details {
+  width: 100%;
+  max-width: 900px;
+  margin: 0 auto;
+  box-sizing: border-box;
+  padding: 24px;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 520px) {
+  .lifearea-details {
+    padding: 16px 12px;
+  }
+}

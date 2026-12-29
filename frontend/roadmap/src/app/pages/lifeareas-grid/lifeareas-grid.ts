@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, inject, OnInit } from '@angular/core';
 import {ActivatedRoute} from '@angular/router';
 import {LifeAreaService} from '../../../../core/services/lifearea.service';
 import {LifeArea} from '../../models/lifearea';
@@ -24,6 +24,7 @@ export class LifeareasGrid implements OnInit {
     private lifeAreaService: LifeAreaService,
     private questService: QuestService,
     private goalService: GoalService,
+    private changeDetector: ChangeDetectorRef,
     ) {}
 
 
@@ -32,15 +33,17 @@ export class LifeareasGrid implements OnInit {
     if (this.area != null) {
       this.lifeAreaService.get(this.area).subscribe(data => {
         this.lifeAreaInformation = data;
-
+        this.changeDetector.markForCheck();
       });
 
       this.questService.readAllQuests(this.area).subscribe(data => {
         this.quests = data;
+        this.changeDetector.markForCheck();
       });
 
       this.goalService.readFromArea(this.area).subscribe(data => {
         this.goals = data;
+        this.changeDetector.markForCheck();
       })
     }
 

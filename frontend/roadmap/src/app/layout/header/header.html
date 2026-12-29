@@ -1,8 +1,8 @@
-<mat-toolbar class="w-full elevated py-2">
-  <div class="max-w-500 mx-auto w-full flex items-center justify-between">
+<mat-toolbar class="app-toolbar elevated">
+  <div class="header-inner">
 
     <app-header-actions></app-header-actions>
 
-    {{ formatDate(dateTimestampProvider.now(), "dd/MM HH:mm", "pt-BR", "America/Sao_Paulo") }}
+    <time>{{ formatDate(dateTimestampProvider.now(), "dd/MM HH:mm", "pt-BR", "America/Sao_Paulo") }}</time>
   </div>
 </mat-toolbar>

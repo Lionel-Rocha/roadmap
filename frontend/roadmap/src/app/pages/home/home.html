@@ -1,6 +1,6 @@
 <div class="home-container">
   <div class="player-panel">
-    <img [src]="player?.avatar" width="150" height="150" />
+    <img [src]="player?.avatar" width="150" height="150" alt="Avatar do jogador" />
     <p>{{ player?.name }}</p>
     <p>{{ player?.globalLvl }}</p>
     <!-- barra de progresso -->
@@ -12,7 +12,7 @@
       <app-lifeareas-all />
     </div>
 
-    <div >
+    <div class="tasks-panel">
       <app-tasks />
     </div>
   </div>

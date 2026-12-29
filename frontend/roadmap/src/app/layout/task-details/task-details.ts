@@ -32,3 +32,6 @@ export class TaskDetailsDialog {
     @Inject(MAT_DIALOG_DATA) public data: TaskDetailsData,
   ) {}
 }
+
+export class TaskDetails {
+}

@@ -21,3 +21,8 @@ export interface QuestCreationRequest{
   description: string;
   date: string;
 }
+
+export interface QuestByDateRequest{
+  playerId: string,
+  date: string
+}

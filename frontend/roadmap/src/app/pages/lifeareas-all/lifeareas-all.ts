@@ -1,4 +1,4 @@
-import {Component, OnInit} from '@angular/core';
+import {ChangeDetectorRef, Component, OnInit} from '@angular/core';
 import {Player} from '../../models/player';
 import {LifeArea} from '../../models/lifearea';
 import {PlayerService} from '../../../../core/services/player.service';
@@ -21,7 +21,8 @@ export class LifeareasAll implements OnInit {
   error: string | null = null;
 
   constructor(
-    private lifeAreaService: LifeAreaService
+    private lifeAreaService: LifeAreaService,
+    private changeDetector: ChangeDetectorRef
   ) {}
 
   ngOnInit(): void {
@@ -32,9 +33,11 @@ export class LifeareasAll implements OnInit {
     this.lifeAreaService.list(playerId).subscribe({
       next: (lifeAreas) => {
         this.lifeAreas = lifeAreas;
+        this.changeDetector.markForCheck();
       },
       error: (error) => {
         console.error('Erro ao carregar life areas:', error);
+        this.changeDetector.markForCheck();
       }
     });
   }

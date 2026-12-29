@@ -1,4 +1,4 @@
-import {Component, OnInit} from '@angular/core';
+import {ChangeDetectorRef, Component, OnInit} from '@angular/core';
 import {CommonModule, NgOptimizedImage} from '@angular/common';
 import {RouterModule} from '@angular/router';
 import { PlayerService } from '../../../../core/services/player.service';
@@ -24,7 +24,8 @@ export class Home implements OnInit {
 
   constructor(
     private playerService: PlayerService,
-    private lifeAreaService: LifeAreaService
+    private lifeAreaService: LifeAreaService,
+    private changeDetector: ChangeDetectorRef
   ) {}
 
   ngOnInit(): void {
@@ -40,10 +41,12 @@ export class Home implements OnInit {
         this.player = player;
         this.loadLifeAreas(player.id);
         this.loading = false;
+        this.changeDetector.markForCheck();
       },
       error: (error) => {
         this.error = `Erro ao carregar jogador: ${error.message}`;
         this.loading = false;
+        this.changeDetector.markForCheck();
       }
     });
   }
@@ -52,9 +55,11 @@ export class Home implements OnInit {
     this.lifeAreaService.list(playerId).subscribe({
       next: (lifeAreas) => {
         this.lifeAreas = lifeAreas;
+        this.changeDetector.markForCheck();
       },
       error: (error) => {
         console.error('Erro ao carregar life areas:', error);
+        this.changeDetector.markForCheck();
       }
     });
   }

@@ -2,6 +2,7 @@
 
 <!-- filtro do angular-materials: tasks hoje, tasks essa semana (até domingo), goals, bosses-->
 
+<div class="table-wrap">
 <table mat-table [dataSource]="dataSource">
 
   <ng-container matColumnDef="name">
@@ -24,3 +25,4 @@
   <tr mat-row *matRowDef="let row; columns: displayedColumns" (click)="openQuestDialog(row)"></tr>
 
 </table>
+</div>

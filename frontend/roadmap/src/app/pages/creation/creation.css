@@ -1,0 +1,43 @@
+.activity-types {
+  flex-wrap: wrap;
+}
+
+.goal-fields,
+.quest-fields {
+  min-width: 0;
+}
+
+@media (max-width: 640px) {
+  :host > div {
+    padding: 16px 12px;
+  }
+
+  .activity-types {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .activity-types button {
+    min-width: 0;
+    padding-inline: 8px;
+  }
+
+  form {
+    padding: 16px;
+  }
+
+  .goal-fields,
+  .quest-fields {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 380px) {
+  .activity-types {
+    grid-template-columns: 1fr;
+  }
+
+  .activity-types button {
+    width: 100%;
+  }
+}

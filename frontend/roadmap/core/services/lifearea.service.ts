@@ -7,7 +7,11 @@ import {Observable} from 'rxjs';
 export class LifeAreaService {
   constructor(private api: ApiService) { }
 
-  list(id: String):Observable<LifeArea[]>{
+  list(id: string):Observable<LifeArea[]>{
     return this.api.get<LifeArea[]>(`/lifearea/list/${id}`)
+  }
+
+  get(id: string): Observable<LifeArea> {
+    return this.api.get<LifeArea>(`/lifearea/${id}`);
   }
 }
