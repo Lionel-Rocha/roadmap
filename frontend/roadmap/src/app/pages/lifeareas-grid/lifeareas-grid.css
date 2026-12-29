@@ -249,6 +249,22 @@ progress::-moz-progress-bar {
   gap: 14px;
 }
 
+.is-clickable {
+  cursor: pointer;
+  transition: border-color 160ms ease, background-color 160ms ease, transform 160ms ease;
+}
+
+.is-clickable:hover,
+.is-clickable:focus-visible {
+  border-color: #a78bfa99;
+  background: #20192b;
+}
+
+.is-clickable:focus-visible {
+  outline: 2px solid #a78bfa;
+  outline-offset: 3px;
+}
+
 .quest-marker,
 .boss-mark {
   display: grid;

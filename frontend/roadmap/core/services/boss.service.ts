@@ -14,4 +14,8 @@ export class BossService {
     readFromLifeArea(lifeAreaId: string): Observable<Boss[]> {
         return this.api.get<Boss[]>(`/boss/lifearea/${lifeAreaId}`);
     }
+
+    markAsCompleted(bossId: string): Observable<string> {
+        return this.api.patchText(`/boss/${bossId}/complete`, {});
+    }
 }

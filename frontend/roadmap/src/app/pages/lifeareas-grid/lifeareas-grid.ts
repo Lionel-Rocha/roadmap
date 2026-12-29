@@ -1,5 +1,6 @@
 import { ChangeDetectorRef, Component, inject, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
+import { MatDialog } from '@angular/material/dialog';
 import { forkJoin, throwError } from 'rxjs';
 import { switchMap, tap } from 'rxjs/operators';
 import { BossService } from '../../../../core/services/boss.service';
@@ -10,6 +11,7 @@ import { Boss } from '../../models/boss';
 import { Goal } from '../../models/goal';
 import { LifeArea } from '../../models/lifearea';
 import { Quest } from '../../models/quest';
+import { ActivityDetailsData, ActivityDetailsDialog } from './activity-details-dialog';
 
 @Component({
   imports: [],
@@ -19,6 +21,7 @@ import { Quest } from '../../models/quest';
 })
 export class LifeareasGrid implements OnInit {
   private route = inject(ActivatedRoute);
+  private dialog = inject(MatDialog);
 
   area: string | null = '';
   lifeAreaInformation: LifeArea | undefined;
@@ -87,5 +90,41 @@ export class LifeareasGrid implements OnInit {
       : (current / target) * 100;
 
     return Math.max(0, Math.min(100, progress));
+  }
+
+  openActivity(data: ActivityDetailsData): void {
+    this.dialog.open(ActivityDetailsDialog, {
+      width: '480px',
+      maxWidth: 'calc(100vw - 24px)',
+      data,
+      autoFocus: false,
+    }).afterClosed().subscribe(completed => {
+      if (!completed) {
+        return;
+      }
+
+      if (data.type === 'quest') {
+        data.quest.completed = true;
+      } else {
+        data.boss.status = 'COMPLETED';
+      }
+
+      this.changeDetector.markForCheck();
+      this.refreshLifeAreaProgress();
+    });
+  }
+
+  private refreshLifeAreaProgress(): void {
+    if (!this.area) {
+      return;
+    }
+
+    this.lifeAreaService.get(this.area).subscribe({
+      next: lifeArea => {
+        this.lifeAreaInformation = lifeArea;
+        this.changeDetector.markForCheck();
+      },
+      error: error => console.error('Failed to refresh life area progress:', error),
+    });
   }
 }

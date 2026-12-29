@@ -1,0 +1,47 @@
+<h2 mat-dialog-title>
+  {{ data.type === 'quest' ? (completed ? 'Task completed' : 'Complete task?') : title }}
+</h2>
+
+<mat-dialog-content>
+  @if (data.type === 'quest') {
+    @if (completed) {
+      <p><strong>{{ title }}</strong> is already marked as completed.</p>
+    } @else {
+      <p>Mark <strong>{{ title }}</strong> as completed?</p>
+    }
+  } @else {
+    @if (data.boss.description) {
+      <p class="boss-description">{{ data.boss.description }}</p>
+    }
+    <dl class="boss-details">
+      <dt>Status</dt>
+      <dd>{{ completed ? 'Defeated' : data.boss.status }}</dd>
+      @if (data.boss.creationDate) {
+        <dt>Created</dt>
+        <dd>{{ data.boss.creationDate }}</dd>
+      }
+      @if (data.boss.completedAt) {
+        <dt>Defeated</dt>
+        <dd>{{ data.boss.completedAt }}</dd>
+      }
+    </dl>
+    @if (!completed) {
+      <p>Would you like to mark this boss as defeated?</p>
+    }
+  }
+
+  @if (error) {
+    <p class="dialog-error" role="alert">{{ error }}</p>
+  }
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button type="button" class="dialog-button secondary" mat-dialog-close [disabled]="completing">
+    {{ completed ? 'Close' : 'Cancel' }}
+  </button>
+  @if (!completed) {
+    <button type="button" class="dialog-button primary" (click)="complete()" [disabled]="completing">
+      {{ completing ? 'Saving...' : (data.type === 'quest' ? 'Mark completed' : 'Defeat boss') }}
+    </button>
+  }
+</mat-dialog-actions>

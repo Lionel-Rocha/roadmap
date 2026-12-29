@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap } from '@angular/router';
+import { MatDialog } from '@angular/material/dialog';
 import { of } from 'rxjs';
 import { BossService } from '../../../../core/services/boss.service';
 import { GoalService } from '../../../../core/services/goal.service';
@@ -19,6 +20,7 @@ describe('LifeareasGrid', () => {
         { provide: QuestService, useValue: { readAllQuests: () => of([{ id: 'quest-id', lifeAreaId: 'area-id', type: 'DAILY', name: 'Take a walk', completed: false, description: 'Walk outside', date: '2026-12-29' }]) } },
         { provide: GoalService, useValue: { readFromArea: () => of([{ id: 'goal-id', lifeAreaId: 'area-id', completed: false, description: 'Walk regularly', metricValue: 5, metricUnit: 'days', currentValue: 2 }]) } },
         { provide: BossService, useValue: { readFromLifeArea: () => of([{ id: 'boss-id', lifeAreaId: 'area-id', name: 'Procrastination', description: 'Start on time', status: 'ACTIVE', creationDate: '2026-12-29', completedAt: '' }]) } },
+        { provide: MatDialog, useValue: { open: () => ({ afterClosed: () => of(false) }) } },
       ],
     }).compileComponents();
 

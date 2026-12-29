@@ -1,0 +1,75 @@
+:host {
+  display: block;
+  min-width: 0;
+  color: #f5f0ff;
+}
+
+[mat-dialog-title] {
+  margin: 0;
+  padding: 24px 24px 12px;
+  color: #f5f0ff;
+  font-size: 1.35rem;
+}
+
+[mat-dialog-content] {
+  padding: 8px 24px 20px;
+  color: #d3cadf;
+  line-height: 1.55;
+}
+
+.boss-description {
+  margin: 0 0 18px;
+  white-space: pre-wrap;
+}
+
+.boss-details {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 8px 16px;
+  margin: 0 0 18px;
+}
+
+.boss-details dt {
+  color: #a78bfa;
+  font-weight: 700;
+}
+
+.boss-details dd {
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.dialog-error {
+  color: #fda4af;
+}
+
+[mat-dialog-actions] {
+  gap: 10px;
+  padding: 12px 24px 20px;
+}
+
+.dialog-button {
+  padding: 9px 14px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  color: #f5f0ff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.dialog-button:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
+
+.dialog-button.secondary {
+  border-color: #ffffff24;
+  background: #ffffff0a;
+}
+
+.dialog-button.primary {
+  border-color: #8b5cf6;
+  background: #6d28d9;
+}

@@ -85,7 +85,15 @@
       @if (quests.length) {
         <div class="item-grid">
           @for (quest of quests; track quest.id) {
-            <article class="item-card quest-card" [class.is-complete]="quest.completed">
+            <article
+              class="item-card quest-card"
+              [class.is-complete]="quest.completed"
+              [class.is-clickable]="true"
+              role="button"
+              tabindex="0"
+              (click)="openActivity({ type: 'quest', quest })"
+              (keydown.enter)="openActivity({ type: 'quest', quest })"
+              (keydown.space)="$event.preventDefault(); openActivity({ type: 'quest', quest })">
               <div class="quest-marker" aria-hidden="true">{{ quest.completed ? '✓' : '✦' }}</div>
               <div class="quest-content">
                 <div class="item-heading">
@@ -123,7 +131,15 @@
       @if (bosses.length) {
         <div class="item-grid">
           @for (boss of bosses; track boss.id) {
-            <article class="item-card boss-card" [class.is-defeated]="boss.status === 'COMPLETED'">
+            <article
+              class="item-card boss-card"
+              [class.is-defeated]="boss.status === 'COMPLETED'"
+              [class.is-clickable]="true"
+              role="button"
+              tabindex="0"
+              (click)="openActivity({ type: 'boss', boss })"
+              (keydown.enter)="openActivity({ type: 'boss', boss })"
+              (keydown.space)="$event.preventDefault(); openActivity({ type: 'boss', boss })">
               <div class="boss-mark" aria-hidden="true">{{ boss.status === 'COMPLETED' ? '✓' : '⚔' }}</div>
               <div class="boss-content">
                 <div class="item-heading">
