@@ -60,10 +60,10 @@
               <div class="goal-progress">
                 <div class="progress-label">
                   <span>Progress</span>
-                  <span>{{ goal.currentValue }} / {{ goal.metricValue }} {{ goal.metricUnit }}</span>
+                  <span>{{ goal.currentValue }} {{ goal.metricUnit }} → {{ goal.metricValue }} {{ goal.metricUnit }}</span>
                 </div>
-                <progress [value]="goal.currentValue" [max]="goal.metricValue || 1">
-                  {{ goal.currentValue }} / {{ goal.metricValue }}
+                <progress [value]="goalProgress(goal)" max="100">
+                  {{ goalProgress(goal) }}%
                 </progress>
               </div>
             </article>

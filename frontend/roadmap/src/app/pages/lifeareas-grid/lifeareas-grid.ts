@@ -73,4 +73,19 @@ export class LifeareasGrid implements OnInit {
       },
     });
   }
+
+  goalProgress(goal: Goal): number {
+    const current = goal.currentValue;
+    const target = goal.metricValue;
+
+    if (current === target) {
+      return 100;
+    }
+
+    const progress = current > target
+      ? (target / current) * 100
+      : (current / target) * 100;
+
+    return Math.max(0, Math.min(100, progress));
+  }
 }

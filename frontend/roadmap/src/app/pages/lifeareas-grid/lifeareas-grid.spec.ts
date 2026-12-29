@@ -39,4 +39,16 @@ describe('LifeareasGrid', () => {
     expect(text).toContain('Take a walk');
     expect(text).toContain('Procrastination');
   });
+
+  it('calculates progress toward a decreasing target in the right direction', () => {
+    expect(fixture.componentInstance.goalProgress({
+      id: 'weight-goal',
+      lifeAreaId: 'area-id',
+      completed: false,
+      description: 'Reach target weight',
+      currentValue: 96,
+      metricValue: 70,
+      metricUnit: 'kg',
+    })).toBeCloseTo((70 / 96) * 100);
+  });
 });
