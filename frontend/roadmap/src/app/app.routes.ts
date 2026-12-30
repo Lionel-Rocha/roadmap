@@ -28,6 +28,10 @@ export const routes: Routes = [
   {
     path: 'trackers',
     loadComponent: () => import('./pages/media-tracker/media-tracker').then(m => m.MediaTracker),
+  },
+  {
+    path: 'journal',
+    loadComponent: () => import('./pages/journal/journal').then(m => m.Journal),
   }
 
 ];

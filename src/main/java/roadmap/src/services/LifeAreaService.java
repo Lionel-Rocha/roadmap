@@ -58,6 +58,8 @@ public class LifeAreaService {
         LifeArea lifeArea = lifeAreaRepository.findById(lifeAreaId).orElseThrow(() -> new LifeAreaException("Área não encontrada."));
         LifeArea.Goal goal = new LifeArea.Goal(description,lifeArea, metricValue, metricUnit, currentValue);
         goalRepository.save(goal);
+        lifeArea.markActivity();
+        lifeAreaRepository.save(lifeArea);
     }
 
     public LifeArea.Goal readGoal(UUID goalId){
@@ -78,6 +80,9 @@ public class LifeAreaService {
         LifeArea.Goal goal = goalRepository.findById(goalId).orElseThrow(() -> new GoalException("Objetivo não encontrado."));
         goal.updateGoal(currentValue);
         goalRepository.save(goal);
+        LifeArea lifeArea = goal.getLifeArea();
+        lifeArea.markActivity();
+        lifeAreaRepository.save(lifeArea);
     }
 
     public void updateGoalInformation(UUID goalId, String description){

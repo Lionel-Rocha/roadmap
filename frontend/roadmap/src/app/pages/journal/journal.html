@@ -1,0 +1,88 @@
+<main class="journal-page">
+  <header class="journal-header">
+    <div>
+      <p class="eyebrow">UM MOMENTO PARA VOCÊ</p>
+      <h1>Diário</h1>
+      <p>Registre o que marcou o seu dia e reconheça tudo o que você conquistou.</p>
+    </div>
+    <label class="date-picker">
+      <span>Dia do registro</span>
+      <input type="date" [value]="selectedDate" [max]="maxDate" [disabled]="loading || saving"
+        (change)="selectDate($any($event.target).value)" />
+    </label>
+  </header>
+
+  @if (loading) {
+    <p class="state-message" role="status">Carregando seu diário...</p>
+  } @else if (error && !entry) {
+    <p class="state-message error-message" role="alert">{{ error }}</p>
+    <button class="primary-button" type="button" (click)="loadDay()">Tentar novamente</button>
+  } @else {
+    <div class="journal-layout">
+      <section class="reflection-panel" aria-labelledby="reflection-title">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">REFLEXÃO DIÁRIA</p>
+            <h2 id="reflection-title">Como foi o seu dia?</h2>
+          </div>
+          <span class="sparkle" aria-hidden="true">✦</span>
+        </div>
+        <form class="reflection-form" (ngSubmit)="saveDay()">
+          <label for="best-part">Qual foi a melhor parte do dia?</label>
+          <textarea id="best-part" name="bestPart" [(ngModel)]="bestPart" rows="4" [disabled]="saving"
+            placeholder="Um momento, uma conversa ou algo que fez você sorrir..."></textarea>
+
+          <label for="learned">O que você aprendeu hoje?</label>
+          <textarea id="learned" name="learned" [(ngModel)]="learned" rows="4" [disabled]="saving"
+            placeholder="Uma descoberta, uma ideia ou algo novo sobre você..."></textarea>
+
+          <label for="grateful-for">Pelo que você é grato hoje?</label>
+          <textarea id="grateful-for" name="gratefulFor" [(ngModel)]="gratefulFor" rows="4" [disabled]="saving"
+            placeholder="Pequenas ou grandes coisas que merecem ser lembradas..."></textarea>
+
+          @if (error) {
+            <p class="inline-message error-message" role="alert">{{ error }}</p>
+          }
+          @if (saveMessage) {
+            <p class="inline-message success-message" role="status">{{ saveMessage }}</p>
+          }
+          <button class="primary-button save-button" type="submit" [disabled]="saving">
+            {{ saving ? 'Salvando...' : 'Salvar diário' }}
+          </button>
+        </form>
+      </section>
+
+      <aside class="summary-panel" aria-labelledby="summary-title">
+        <p class="eyebrow">SUAS CONQUISTAS</p>
+        <h2 id="summary-title">Resumo do dia</h2>
+        <div class="xp-card">
+          <span class="xp-icon" aria-hidden="true">✦</span>
+          <div>
+            <strong>{{ entry?.totalXp ?? 0 }} XP</strong>
+            <span>ganhos em quests</span>
+          </div>
+        </div>
+        <div class="quest-heading">
+          <h3>Quests concluídas</h3>
+          <span>{{ completedQuests.length }}</span>
+        </div>
+        @if (completedQuests.length) {
+          <ul class="quest-list">
+            @for (quest of completedQuests; track quest.questId) {
+              <li>
+                <span class="quest-check" aria-hidden="true">✓</span>
+                <span class="quest-copy">
+                  <strong>{{ quest.questName }}</strong>
+                  <small>+{{ quest.experiencePoints }} XP</small>
+                </span>
+              </li>
+            }
+          </ul>
+        } @else {
+          <p class="empty-summary">As quests concluídas neste dia aparecerão aqui.</p>
+        }
+        <p class="summary-note">Cada dia merece ser lembrado — inclusive os pequenos passos.</p>
+      </aside>
+    </div>
+  }
+</main>

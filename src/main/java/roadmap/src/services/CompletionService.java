@@ -1,6 +1,7 @@
 package roadmap.src.services;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import roadmap.src.exceptions.BossException;
 import roadmap.src.exceptions.GoalException;
 import roadmap.src.exceptions.LifeAreaException;
@@ -9,6 +10,8 @@ import roadmap.src.models.*;
 import roadmap.src.repositories.*;
 
 import java.util.Date;
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.UUID;
 
 @Service
@@ -19,14 +22,17 @@ public class CompletionService {
     private final PlayerRepository playerRepository;
     private final QuestRepository questRepository;
     private final BossRepository bossRepository;
+    private final QuestCompletionRepository questCompletionRepository;
 
     public CompletionService(LifeAreaRepository lifeAreaRepository, GoalRepository goalRepository,
-                             PlayerRepository playerRepository, QuestRepository questRepository, BossRepository bossRepository){
+                             PlayerRepository playerRepository, QuestRepository questRepository, BossRepository bossRepository,
+                             QuestCompletionRepository questCompletionRepository){
         this.lifeAreaRepository = lifeAreaRepository;
         this.goalRepository = goalRepository;
         this.playerRepository = playerRepository;
         this.questRepository = questRepository;
         this.bossRepository = bossRepository;
+        this.questCompletionRepository = questCompletionRepository;
     }
 
     public void completeGoal(UUID goalId){
@@ -46,8 +52,12 @@ public class CompletionService {
 
     }
 
+    @Transactional
     public void completeQuest(UUID questId){
         Quest quest = questRepository.findById(questId).orElseThrow(() -> new GoalException("Objetivo não encontrado."));
+        if (quest.isCompleted()) {
+            return;
+        }
         LifeArea lifeArea = lifeAreaRepository.findById(quest.getLifeAreaId()).orElseThrow(() -> new LifeAreaException("Área não encontrada."));
         UUID playerId = lifeArea.getPlayerId();
         Player player = playerRepository.findById(playerId).orElseThrow();
@@ -65,6 +75,8 @@ public class CompletionService {
         player.rewardXp(amount);
         quest.setCompleted(true);
 
+        LocalDate completedOn = LocalDate.now(ZoneId.of("America/Sao_Paulo"));
+        questCompletionRepository.save(new QuestCompletion(quest.getId(), playerId, quest.getName(), amount, completedOn));
         questRepository.save(quest);
         playerRepository.save(player);
         lifeAreaRepository.save(lifeArea);

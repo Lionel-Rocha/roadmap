@@ -6,6 +6,7 @@ import lombok.Setter;
 import roadmap.src.exceptions.LevelException;
 import roadmap.src.services.XpCalculator;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
@@ -25,6 +26,7 @@ public class LifeArea {
     @Enumerated(EnumType.STRING)
     private Difficulty difficulty;
     private double curveCoefficient;
+    private Instant lastActivityAt;
 
     protected LifeArea(){}
 
@@ -37,6 +39,7 @@ public class LifeArea {
         this.level = 1;
         this.difficulty = Objects.requireNonNull(difficulty, "difficulty");
         this.curveCoefficient = difficulty.curveCoefficient();
+        this.lastActivityAt = Instant.now();
     }
 
     @Entity
@@ -91,6 +94,11 @@ public class LifeArea {
         }
         this.xp += amount;
         this.level = XpCalculator.levelFor(this.xp, this.curveCoefficient);
+        markActivity();
+    }
+
+    public void markActivity() {
+        this.lastActivityAt = Instant.now();
     }
 
     public long xpToNextLevel() {

@@ -6,6 +6,7 @@ export type LifeArea = {
   xp: number,
   level: number,
   difficulty: Difficulty,
+  lastActivityAt?: string | null,
 }
 
 export type Difficulty = 'EASY' | 'MEDIUM' | 'HARD';

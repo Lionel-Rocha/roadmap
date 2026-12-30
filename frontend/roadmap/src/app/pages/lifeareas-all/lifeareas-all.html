@@ -1,3 +1,17 @@
+@if (neglectedLifeAreas.length) {
+  <section class="neglected-notice" aria-labelledby="neglected-title" role="status">
+    <span class="notice-icon" aria-hidden="true">!</span>
+    <div>
+      <h2 id="neglected-title">Vamos cuidar dessas áreas?</h2>
+      <p>Confira áreas sem atividade recente ou sem histórico registrado. Um pequeno passo já conta.</p>
+      <ul>
+        @for (area of neglectedLifeAreas; track area.id) {
+          <li><a routerLink="/lifeareas/{{area.id}}">{{ area.name }}</a> · {{ inactivityLabel(area) }}</li>
+        }
+      </ul>
+    </div>
+  </section>
+}
 <div class="lifeareas-grid">
   @if (error) {
     <p role="alert">{{ error }}</p>
@@ -14,9 +28,13 @@
       hover:scale-105
       hover:border-purple-500
       hover:bg-neutral-900
-      hover:shadow-2xl hover:shadow-purple-800/50">
+      hover:shadow-2xl hover:shadow-purple-800/50"
+      [class.neglected-card]="isNeglected(area)">
         <img [src]="area.icon" class="w-32 mx-auto" />
         <h2 class="text-2xl pt-4">{{ area.name }}</h2>
+        @if (isNeglected(area)) {
+          <span class="neglected-label">{{ inactivityLabel(area) }}</span>
+        }
         <h3 class="text-xl pt-4">{{area.level}}</h3>
         <app-progress-bar class="pt-2"/>
       </div>
@@ -26,4 +44,3 @@
 
   }
 </div>
-
